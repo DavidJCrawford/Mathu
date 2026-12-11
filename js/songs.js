@@ -187,7 +187,7 @@ export const SONGS = [
     drums: 'k-h-s-h-',
   },
   {
-    id: 'graduation', name: 'Graduation Day', blurb: 'Unlocked by finishing a whole stage. You did it!', bpm: 126, unlock: { stage: true },
+    id: 'graduation', name: 'Graduation Day', blurb: 'Earn ★★ on every skill in a year. You did it!', bpm: 126, unlock: { year: true },
     lead: 'C5/2 E5 G5 C6/4 B5 A5 G5/2 F5 E5 D5/4 E5/2 G5 C6 E6/4 D6 C6 B5/2 A5 B5 C6/6 r/2',
     harmony: 'E4/4 G4/4 F4/4 G4/4 G4/4 F4/4 E4/8',
     bass: 'C3/4 E3/4 F3/4 G3/4 C3/4 F3/4 G2/4 C3/4',

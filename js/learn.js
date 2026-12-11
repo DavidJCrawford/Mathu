@@ -1,6 +1,6 @@
 // Mastery + spaced review. Each skill has a level 0..3 (stars). A lesson is at difficulty level+1.
 import * as store from './store.js';
-import { SKILLS, skillById } from './skills.js';
+import { SKILLS, UNITS, skillById } from './skills.js';
 import { shuffle, pick } from './util.js';
 
 const REVIEW_DAYS = [1, 3, 7, 14, 30];
@@ -107,24 +107,43 @@ export function buildMixed(unit, n = 12) {
   return qs;
 }
 
-// Placement: 2 questions per placement skill at level 2. Results set starting levels.
-export function buildPlacement() {
-  const list = SKILLS.filter((sk) => sk.placement);
-  const qs = [];
-  for (const sk of list) for (let i = 0; i < 2; i++) qs.push({ ...sk.gen(2), skill: sk.id, diff: 2 });
-  return qs;
+// Placement climbs one year at a time, starting at Year 5. Each year is a block of one question for
+// each of its 6 placement skills. Pass a block (PASS_MARK right) to move up; otherwise the check stops
+// there and that year is where she starts.
+export const PASS_MARK = 4;
+
+export function placementBlock(unit) {
+  const title = UNITS.find((u) => u.id === unit).title;
+  return SKILLS.filter((sk) => sk.unit === unit && sk.placement)
+    .map((sk) => ({ ...sk.gen(2), skill: sk.id, diff: 2, tag: `Placement check · ${title}` }));
 }
 
+// results: skillId -> true/false for each placement question answered.
+export function blockPassed(unit, results) {
+  return SKILLS.filter((sk) => sk.unit === unit && results[sk.id]).length >= PASS_MARK;
+}
+
+// Set starting stars from the check.
+// Years passed: tested skills she got right ★★, untested skills ★ (review will confirm them), misses stay at 0.
+// The year she stopped in: tested skills she got right ★. Everything above is untouched.
 export function applyPlacement(results) {
-  // results: skillId -> { correct, total }
   const p = store.get();
-  for (const [id, r] of Object.entries(results)) {
-    const s = skillState(id);
-    if (r.correct === r.total) { s.level = Math.max(s.level, 2); s.due = addDays(3); }
-    else if (r.correct > 0) { s.level = Math.max(s.level, 1); s.due = addDays(1); }
+  let start = UNITS[UNITS.length - 1].id;
+  for (const u of UNITS) {
+    const passed = blockPassed(u.id, results);
+    for (const sk of SKILLS.filter((s) => s.unit === u.id)) {
+      const s = skillState(sk.id);
+      const tested = sk.id in results;
+      if (passed && tested && results[sk.id]) { s.level = Math.max(s.level, 2); s.due = addDays(7); }
+      else if (passed && !tested) { s.level = Math.max(s.level, 1); s.due = addDays(3); }
+      else if (!passed && results[sk.id]) { s.level = Math.max(s.level, 1); s.due = addDays(3); }
+    }
+    if (!passed) { start = u.id; break; }
   }
   p.placementDone = true;
+  p.startUnit = start;
   store.save();
+  return start;
 }
 
 export function unitProgress(unit) {
@@ -134,19 +153,10 @@ export function unitProgress(unit) {
   return { stars, max: list.length * 3, done: list.filter((s) => (p.skills[s.id]?.level || 0) >= 1).length, total: list.length };
 }
 
-// Suggest the next skill: first weak, then first unstarted in the earliest unit.
+// Suggest the next skill: first weak, then the first unstarted skill (in year order), then the lowest-starred.
 export function nextSkill() {
   const p = store.get();
-  const weak = SKILLS.find((s) => isWeak(s.id));
-  if (weak) return weak.id;
-  // Year 5 is a refresher: only suggested when the Year 6 skill it leads into shows a gap.
-  const gap = (s) => {
-    if (!s.feeds) return true;
-    const f = p.skills[s.feeds];
-    return p.placementDone && f && f.attempts > 0 && !(f.level > 0);
-  };
-  const fresh = SKILLS.find((s) => !(p.skills[s.id]?.level > 0) && gap(s));
-  if (fresh) return fresh.id;
-  const low = SKILLS.find((s) => !s.feeds && (p.skills[s.id]?.level || 0) < 3);
-  return low ? low.id : SKILLS[0].id;
+  const level = (s) => p.skills[s.id]?.level || 0;
+  const pick1 = SKILLS.find((s) => isWeak(s.id)) || SKILLS.find((s) => level(s) === 0) || SKILLS.find((s) => level(s) < 3) || SKILLS[0];
+  return pick1.id;
 }

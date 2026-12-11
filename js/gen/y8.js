@@ -66,7 +66,7 @@ export default [
     },
   },
   {
-    id: 'y8-int', unit: 'y8', strand: 'Number', icon: '↕️', title: 'Integers: subtracting negatives',
+    id: 'y8-int', unit: 'y8', strand: 'Number', icon: '↕️', title: 'Integers: subtracting negatives', placement: true,
     curriculum: 'Y8: add/subtract negatives; negative decimals; order of operations with integers',
     gen(d) {
       const t = pick(['sub', 'sub', 'order', 'dec']);
@@ -85,7 +85,7 @@ export default [
     },
   },
   {
-    id: 'y8-fracmul', unit: 'y8', strand: 'Number', icon: '✖️', title: 'Multiplying fractions',
+    id: 'y8-fracmul', unit: 'y8', strand: 'Number', icon: '✖️', title: 'Multiplying fractions', placement: true,
     curriculum: 'Y8: fraction × fraction; whole × mixed number; fractions of amounts with mixed answers',
     gen(d) {
       const t = pick(['ff', 'ff', 'wm', 'of', 'whole']);
@@ -140,7 +140,7 @@ export default [
     },
   },
   {
-    id: 'y8-ratio', unit: 'y8', strand: 'Number', icon: '⚖️', title: 'Ratio',
+    id: 'y8-ratio', unit: 'y8', strand: 'Number', icon: '⚖️', title: 'Ratio', placement: true,
     curriculum: 'Y8: simplify ratios; share in a ratio; part:whole; ratio ↔ fraction',
     gen(d) {
       const t = pick(['simp', 'share', 'pw', 'frac']);
@@ -182,7 +182,7 @@ export default [
     },
   },
   {
-    id: 'y8-eq', unit: 'y8', strand: 'Algebra', icon: '🧷', title: 'Equations: any answer',
+    id: 'y8-eq', unit: 'y8', strand: 'Algebra', icon: '🧷', title: 'Equations: any answer', placement: true,
     curriculum: 'Y8: linear equations with decimal, fraction and negative answers; word problems',
     gen(d) {
       const t = pick(['dec', 'neg', 'word']);
@@ -216,7 +216,7 @@ export default [
     },
   },
   {
-    id: 'y8-expand', unit: 'y8', strand: 'Algebra', icon: '📦', title: 'Expand & factorise',
+    id: 'y8-expand', unit: 'y8', strand: 'Algebra', icon: '📦', title: 'Expand & factorise', placement: true,
     curriculum: 'Y8: expand brackets; simple factorising; simplify',
     gen(d) {
       const t = pick(['exp', 'fac', 'simp']);
@@ -283,7 +283,7 @@ export default [
     },
   },
   {
-    id: 'y8-polygon', unit: 'y8', strand: 'Geometry', icon: '⬢', title: 'Polygon angles',
+    id: 'y8-polygon', unit: 'y8', strand: 'Geometry', icon: '⬢', title: 'Polygon angles', placement: true,
     curriculum: 'Y8: interior angle sum 180(n − 2); exterior angles sum to 360°',
     gen(d) {
       const shapes = [[5, 'pentagon'], [6, 'hexagon'], [8, 'octagon'], [9, 'nonagon'], [10, 'decagon'], [12, 'dodecagon']];

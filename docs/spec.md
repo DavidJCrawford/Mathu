@@ -1,6 +1,6 @@
 # Mathu spec
 
-A maths practice web app for one Year 6 student in Hamilton who starts Year 7 at Fairfield Intermediate in 2027. It covers **Years 5 to 9**: Year 5 to fill any gaps, then preparation for the start of **Year 7**, **Year 8** and **Year 9** (high school). The content follows the NZ Curriculum (see [research.md](research.md)).
+A maths practice web app for one Year 6 student in Hamilton who starts Year 7 at Fairfield Intermediate in 2027. It covers **Years 5 to 9**, so it also suits any student from Year 4 up: the placement check finds where to start. The content follows the NZ Curriculum (see [research.md](research.md)).
 
 Status key: ✅ built · 🟡 partly built · ⬜ not yet
 
@@ -43,13 +43,13 @@ Not goals:
 
 | Section | Internal id | Matches | Skills |
 |---|---|---|---|
-| **Year 5** | `y5` | NZC Phase 2, Year 5 (gap filler) | 23 |
-| **Year 6** | `y7r` | End-of-Year-6 content (NZC Phase 2, Year 6) | 21 |
+| **Year 5** | `y5` | NZC Phase 2, Year 5 | 23 |
+| **Year 6** | `y6` | End-of-Year-6 content (NZC Phase 2, Year 6) | 21 |
 | **Year 7** | `y7` | NZC Phase 3, Year 7 teaching sequence | 22 |
 | **Year 8** | `y8` | NZC Phase 3, Year 8 teaching sequence | 21 |
-| **Year 9 Head Start** | `y9` | Year 9 preview (NZC Phase 4) plus entry-test mental maths | 15 |
+| **High School Ready** | `y9` | Year 9 preview (NZC Phase 4) plus entry-test mental maths | 15 |
 
-Sections are named after the year whose content they hold, with no stage numbers or blurbs. Year 9 is a "Head Start" because it is a preview, not the full Year 9 course. Each section is grouped by strand: Number, Algebra, Measurement, Geometry, Statistics, Probability.
+Sections are named after the year whose content they hold. The last section is called High School Ready because it is a Year 9 preview, not the full Year 9 course. Each section is grouped by strand: Number, Algebra, Measurement, Geometry, Statistics, Probability.
 
 ### 4.2 Skills
 
@@ -57,7 +57,6 @@ A **skill** is one focused topic, such as "Adding any fractions" or "Polygon ang
 - `id`, `unit`, `strand`, `icon`, `title`
 - `curriculum`: the curriculum statement it covers, shown in the parent report
 - `placement`: whether it's in the placement check
-- `feeds` (Year 5 only): the Year 6 skill it leads into
 - `gen(difficulty)`: a function that makes a fresh random question at difficulty 1–3.
 
 Questions are **generated**, not stored. She never runs out of practice, and she can't memorise answers.
@@ -125,10 +124,28 @@ The diagrams are SVG, drawn in `js/visuals.js`:
 
 ### 5.4 Placement check
 
-- On first run: 2 questions from each of 11 core Year 6 skills (22 questions).
-- Both right: the skill starts at ★★. One right: ★. Neither: unstarted.
-- It can be re-run any time from Practise or the Parent area.
-- It doesn't test Year 5. Instead, if a Year 6 skill comes back with no stars, the **Continue** button suggests the Year 5 skill that leads into it first. Year 5 skills are otherwise open but never pushed.
+Works for any student from Year 4 up to the end of Year 8. It climbs one year at a time:
+
+1. It starts with **Year 5**: one question (difficulty 2) from each of the year's 6 placement skills, spread across strands.
+2. **4 or more right** passes the year, and the check moves up to the next one (Year 6, Year 7, Year 8, High School Ready).
+3. Fewer than 4 right stops the check. That year is where she starts.
+
+So it takes 6 to 30 questions, and a student is never given more than one year of questions that are too hard.
+
+Starting stars:
+- **Years passed:** placement skills she got right ★★; skills that weren't tested ★ (spaced review checks them soon); placement skills she missed stay unstarted, so they come first.
+- **The year she stopped in:** placement skills she got right ★. The rest are unstarted.
+- **Years above:** untouched.
+
+The result ("You're starting in Year 7") shows on the results screen and is saved as `startUnit`. It can be re-run any time from Practise or the Parent area.
+
+| Year | Placement skills |
+|---|---|
+| Year 5 | numbers to a million, times tables to 12, tenths and hundredths, parts of amounts, perimeter/area, angle types |
+| Year 6 | order of operations, multiply and divide, decimals, percentages, missing numbers, angles |
+| Year 7 | integers, HCF and LCM, adding fractions, percentages, equations, angles and parallel lines |
+| Year 8 | negative integers, multiplying fractions, ratio, equations, expand and factorise, polygon angles |
+| High School Ready | powers, integer × ÷, dividing fractions, percentage multipliers, harder equations, Pythagoras |
 
 ### 5.5 Fact warm-up (times tables without rote)
 
@@ -142,7 +159,7 @@ The diagrams are SVG, drawn in `js/visuals.js`:
 
 ### 5.6 Mixed challenge
 
-12 questions from across a stage, at each skill's current level. Good practice before a school assessment.
+12 questions from across a year, at each skill's current level. Good practice before a school assessment.
 
 ## 6. Gamification
 
@@ -157,7 +174,7 @@ The diagrams are SVG, drawn in `js/visuals.js`:
 | **Combo** | Counter after 2 right in a row; chime at every 5 |
 | **Stickers** | 48 original music and stage stickers in 4 rarities (common, rare, epic, legendary). One is guaranteed for a star level-up or a perfect lesson, 40% chance otherwise if she got at least half right. Locked ones can be bought with notes (40 / 90 / 180 / 400) |
 | **Stage themes** | 10 colour themes (Classic Teal free; Sakura, Midnight Live, Citrus Pop, Snow Miku, Ocean Breeze, Lavender Dream, Mint Choc Chip, Sunset Stage, Cherry Pop bought with notes) |
-| **Characters** | 12 stage partners. Miku (the supplied art) is free; 11 original chibi characters are drawn in SVG. Each unlocks by a milestone (stars, streak, level, lessons finished, finishing a whole stage) or with notes. The chosen partner appears beside every question and on the results screen |
+| **Characters** | 12 stage partners. Miku (the supplied art) is free; 11 original chibi characters are drawn in SVG. Each unlocks by a milestone (stars, streak, level, lessons finished, finishing a whole year) or with notes. The chosen partner appears beside every question and on the results screen |
 | **Songs** | 12 original chiptune clips (6–17 s), composed for Mathu and played by a small Web Audio sequencer (square lead, triangle bass, noise drums). Unlocked the same way as characters. The chosen **victory song** plays at the end of each lesson when sound is on |
 | **Unlock rules** | A milestone reward is granted automatically when earned (checked after each lesson and on opening Rewards) and announced on the results screen. Locked items show the target and a progress bar |
 | **Celebrations** | Confetti of music notes, the bouncing stage partner on the results screen, the victory song, sticker spin-in |
@@ -168,11 +185,11 @@ Tone: always encouraging. Wrong answers get messages like "Close! Have a look at
 
 1. **Welcome:** Miku, name, daily goal, restore from backup, then the placement check offer.
 2. **Learn (home):**
-   - greeting from Miku and a **Continue** button that picks the next skill: weak skills first, then the first unstarted one
+   - greeting from Miku and a **Continue** button that picks the next skill: weak skills first, then the first unstarted one in year order
    - daily goal ring and today's quests
    - placement banner, if not done yet
-   - the five year sections (Year 5 to Year 9 Head Start), each with strand groups of skill cards: stars, "needs practice" badge, and a pulse on the next skill
-   - a mixed challenge per stage
+   - the five year sections (Year 5 to High School Ready), each with strand groups of skill cards: stars, "needs practice" badge, and a pulse on the next skill
+   - a mixed challenge per year
 3. **Lesson:**
    - quit button, progress bar, combo counter
    - stage partner avatar with the question
@@ -180,7 +197,7 @@ Tone: always encouraging. Wrong answers get messages like "Close! Have a look at
    - feedback bar (green or pink) with the explanation and Continue.
    - In landscape, the question sits on the left and the answer on the right.
 4. **Results:** score, XP, notes, daily goal and streak, level-up, completed quests, new characters or songs, new sticker, Try again (if under 80%).
-5. **Practise:** Fact warm-up, Review (with count of skills due), mixed challenge per stage, placement check.
+5. **Practise:** Fact warm-up, Review (with count of skills due), mixed challenge per year, placement check.
 6. **Rewards:** four tabs. **Stickers** (book grid; locked ones show ??? and a price), **Characters** (locked ones blurred, with the unlock target), **Songs** (▶ to preview, choose the victory song) and **Themes**.
 7. **Me:**
    - level and XP progress; streak, right answers and accuracy
@@ -193,7 +210,7 @@ Tone: always encouraging. Wrong answers get messages like "Close! Have a look at
    - 14-day minutes chart (teal when the goal was met)
    - "Needs attention" list
    - **times-table fluency heat-map**
-   - every skill by stage with stars, recent accuracy, attempts and last practised, plus the curriculum line
+   - every skill by year with stars, recent accuracy, attempts and last practised, plus the curriculum line
    - change PIN, re-run placement, reset all progress
 
 ## 8. Data stored on the device
@@ -209,7 +226,7 @@ Tone: always encouraging. Wrong answers get messages like "Close! Have a look at
   facts: { 'axb': { seen, wrong, ms } },
   collection: [stickerId | 'theme:id' | 'char:id' | 'song:id'], equipped: { theme, char, song },
   quests: { date, list: [{ kind, text, target, progress, done, reward }] },
-  placementDone, settings: { sound }, parent: { pin }, history: [last 100 lessons]
+  placementDone, startUnit, settings: { sound }, parent: { pin }, history: [last 100 lessons]
 }
 ```
 
@@ -234,12 +251,9 @@ Time on task counts each question's time, capped at 90 s, so idle time is mostly
 - ⬜ Drag-to-order questions (ordering fractions, decimals, integers).
 - ⬜ Draw-on-the-question scratchpad (Apple Pencil) for working.
 - ⬜ Weekly summary on the Parent page that can be exported as an image.
-- 🟡 More stickers and themes: 21 stickers and 5 themes added in Dec 2026. Seasonal sets still to do.
+- ⬜ Seasonal sticker and theme sets.
 - ⬜ Song player that loops a chosen track as background music while practising (off by default).
 
 ## 11. Changelog
 
-- **2026-12-12:** Sections renamed to plain years: Year 5, Year 6 (was "Year 7 Ready"), Year 7, Year 8, Year 9 Head Start (was "High School Ready"). Stage labels and blurbs removed. Internal ids unchanged, so progress carries over.
-- **2026-12-12:** Year 5 added as **Stage 0** (23 skills, 102 in total). New **Characters** (12) and **Songs** (12 chiptune clips) reward categories, plus 21 more stickers and 5 more themes; the sticker tab became **Rewards**. Chromebook noted as a target device. Fixed: lessons came out short when several questions shared the same wording and differed only in the diagram; the lesson builder now compares the diagram and answer too.
-- **2026-12-12:** Order-of-operations questions keep squared numbers small (2² to 5²), matching the curriculum example 2 + 3² × 2.
-- **2026-12-12:** v1. Research doc; 79 skills across 4 stages; lessons, review, placement, fact warm-up, mixed challenge; XP, streaks, quests, stickers, themes; parent area; backup and restore; offline PWA; GitHub Pages.
+- **2026-12-12:** v1. Research for Years 5–9; 102 skills in 5 year sections (Year 5 to High School Ready); lessons, review, a climbing placement check (Year 5 upwards), fact warm-up, mixed challenge; XP, streaks, quests; Rewards with stickers, characters, songs and themes; parent area; backup and restore; offline PWA; GitHub Pages.

@@ -177,12 +177,12 @@ export function questEvent(kind, amount = 1) {
 }
 
 // ---------- Unlock rules shared by characters and songs ----------
-// { free } | { price } | { stars } | { streak } | { level } | { lessons } | { stage }
+// { free } | { price } | { stars } | { streak } | { level } | { lessons } | { year }
 export function stats() {
   const p = store.get();
   const stars = Object.values(p.skills).reduce((a, sk) => a + (sk.level || 0), 0);
-  const stage = UNITS.some((u) => SKILLS.filter((s) => s.unit === u.id).every((s) => (p.skills[s.id]?.level || 0) >= 1));
-  return { stars, streak: p.streak.best, level: levelInfo(p.xp).level, lessons: p.history.length, stage };
+  const year = UNITS.some((u) => SKILLS.filter((s) => s.unit === u.id).every((s) => (p.skills[s.id]?.level || 0) >= 2)); // ★★ on every skill in a year (placement alone can't do it)
+  return { stars, streak: p.streak.best, level: levelInfo(p.xp).level, lessons: p.history.length, year };
 }
 
 export function owned(kind, id) {
@@ -194,8 +194,8 @@ export function unlockState(item, st = stats()) {
   const u = item.unlock || {};
   if (u.free) return { ok: true, label: 'Free', progress: 1 };
   if (u.price) return { ok: false, buy: u.price, label: `🎵 ${u.price}`, progress: Math.min(1, store.get().notes / u.price) };
-  const [key, need, text] = u.stars ? ['stars', u.stars, `Earn ${u.stars} ⭐`] : u.streak ? ['streak', u.streak, `${u.streak}-day streak`] : u.level ? ['level', u.level, `Reach level ${u.level}`] : u.lessons ? ['lessons', u.lessons, `Finish ${u.lessons} lessons`] : ['stage', 1, 'Finish a whole stage'];
-  const have = key === 'stage' ? (st.stage ? 1 : 0) : st[key];
+  const [key, need, text] = u.stars ? ['stars', u.stars, `Earn ${u.stars} ⭐`] : u.streak ? ['streak', u.streak, `${u.streak}-day streak`] : u.level ? ['level', u.level, `Reach level ${u.level}`] : u.lessons ? ['lessons', u.lessons, `Finish ${u.lessons} lessons`] : ['year', 1, '★★ on every skill in a year'];
+  const have = key === 'year' ? (st.year ? 1 : 0) : st[key];
   return { ok: have >= need, label: text, progress: Math.min(1, have / need), have, need };
 }
 
@@ -206,7 +206,7 @@ export function claimMilestones(lists) {
   const fresh = [];
   for (const [kind, items] of lists) {
     for (const it of items) {
-      if (it.unlock?.price || owned(kind, it.id)) continue;
+      if (it.unlock.free || it.unlock.price || owned(kind, it.id)) continue;
       if (unlockState(it, st).ok) { p.collection.push(`${kind}:${it.id}`); fresh.push({ kind, item: it }); }
     }
   }

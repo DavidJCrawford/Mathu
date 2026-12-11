@@ -22,6 +22,7 @@ function blank() {
     equipped: { theme: 'teal', char: 'miku', song: 'hello' },
     quests: { date: null, list: [] },
     placementDone: false,
+    startUnit: null,       // where the placement check put her, e.g. 'y6'
     settings: { sound: true, music: false },
     parent: { pin: null },
     history: [],           // recent lessons { at, skill, correct, total, seconds }
@@ -34,7 +35,6 @@ export function load() {
   try {
     const raw = localStorage.getItem(KEY);
     state = raw ? { ...blank(), ...JSON.parse(raw) } : null;
-    if (state) state.equipped = { ...blank().equipped, ...state.equipped };
   } catch { state = null; }
   return state;
 }
@@ -66,7 +66,7 @@ export function exportBackup() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
   const name = `mathu-backup-${(state.name || 'me').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${today()}.json`;
   const file = new File([blob], name, { type: 'application/json' });
-  // iPad: the share sheet offers "Save to Files". Fall back to a download link.
+  // iPad and Chromebook: the share sheet offers "Save to Files". Fall back to a download link.
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     return navigator.share({ files: [file], title: 'Mathu backup' }).catch(() => download(blob, name));
   }

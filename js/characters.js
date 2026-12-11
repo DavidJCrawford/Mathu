@@ -13,7 +13,7 @@ export const CHARACTERS = [
   { id: 'sora', name: 'Sora', blurb: 'Head in the clouds, feet on the number line.', hair: '#7fd0ff', shade: '#3fb0f0', eyes: '#0d47a1', style: 'pony', acc: 'star', unlock: { stars: 40 } },
   { id: 'pixel', name: 'Pixel', blurb: 'Speaks fluent binary.', hair: '#ff4fd8', shade: '#d61fb3', eyes: '#00bfa5', style: 'short', acc: 'cat', unlock: { streak: 7 } },
   { id: 'echo', name: 'Echo', blurb: 'Repeats what works. Changes what doesn’t.', hair: '#d9e2ec', shade: '#aebccb', eyes: '#39c5bb', style: 'bob', acc: 'crown', unlock: { stars: 75 } },
-  { id: 'aria', name: 'Aria', blurb: 'The headline act. Earned, not bought.', hair: '#39c5bb', shade: '#1f9e95', eyes: '#e12885', style: 'twin', acc: 'crown', unlock: { stage: true } },
+  { id: 'aria', name: 'Aria', blurb: 'The headline act. Earned, not bought.', hair: '#39c5bb', shade: '#1f9e95', eyes: '#e12885', style: 'twin', acc: 'crown', unlock: { year: true } },
 ];
 
 const SKIN = '#ffe6d5';

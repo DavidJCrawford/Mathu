@@ -44,6 +44,32 @@ const { buildLesson } = await import('../js/learn.js');
 store.create('test');
 for (const s of SKILLS) for (let i = 0; i < 20; i++) { const n = buildLesson(s.id).length; if (n !== 8) { fail(s.id, 0, `lesson has ${n} questions`); break; } }
 
+// Placement: 6 skills per year, and stars follow the climb.
+const learn = await import('../js/learn.js');
+for (const u of UNITS) { const n = SKILLS.filter((s) => s.unit === u.id && s.placement).length; if (n !== 6) fail(u.id, 0, `${n} placement skills, expected 6`); }
+{
+  store.create('placement');
+  const res = {};
+  const tested = (unit) => SKILLS.filter((s) => s.unit === unit && s.placement);
+  tested('y5').forEach((s, i) => { res[s.id] = i !== 0; });     // 5/6: pass Year 5, one gap
+  tested('y6').forEach((s, i) => { res[s.id] = i < 2; });       // 2/6: stop in Year 6
+  const start = learn.applyPlacement(res);
+  const lvl = (id) => store.get().skills[id]?.level || 0;
+  const y5 = tested('y5'), y6 = tested('y6');
+  const untestedY5 = SKILLS.find((s) => s.unit === 'y5' && !s.placement);
+  const checks = [
+    [start === 'y6', `start ${start}`],
+    [lvl(y5[0].id) === 0, 'missed Year 5 skill stays at 0'],
+    [lvl(y5[1].id) === 2, 'passed Year 5 skill gets 2 stars'],
+    [lvl(untestedY5.id) === 1, 'untested Year 5 skill gets 1 star'],
+    [lvl(y6[0].id) === 1, 'right in stopping year gets 1 star'],
+    [lvl(y6[5].id) === 0, 'wrong in stopping year stays 0'],
+    [!SKILLS.some((s) => s.unit === 'y7' && lvl(s.id) > 0), 'Year 7 untouched'],
+    [learn.nextSkill() === y5[0].id, 'next skill is the Year 5 gap'],
+  ];
+  for (const [ok, msg] of checks) if (!ok) fail('placement', 0, msg);
+}
+
 const per = Object.fromEntries(UNITS.map((u) => [u.title, SKILLS.filter((s) => s.unit === u.id).length]));
 console.log(`${SKILLS.length} skills`, per);
 console.log(`${total} questions generated, ${failures} failures`);

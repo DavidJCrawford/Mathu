@@ -1,6 +1,6 @@
 # NZ maths: where she should be at the start of Years 6, 7, 8 and 9
 
-Research for Mathu, December 2026. The goal: know what the New Zealand Curriculum expects at the start of each year, so the app can close gaps before school assesses her. Year 5 was added in December 2026 as a gap-filling stage.
+Research for Mathu, December 2026. The goal: know what the New Zealand Curriculum expects at the start of each year, so the app can close gaps before school assesses her. It also covers Year 5, so the app works for a student starting anywhere from Year 4.
 
 ## The curriculum she'll be taught under
 
@@ -47,7 +47,7 @@ So from Year 7 on, everything assumes 12 × 12 facts are automatic. That include
 
 ## Checklist 0: Ready for the start of Year 6 (end of Year 5)
 
-Year 5 content from the official Phase 2 page (the 2025 statement, in force for 2026). Mathu's **Year 5** section covers these. It's there to fill gaps: the app only suggests a Year 5 skill when the placement check shows a gap in the Year 6 skill it leads into.
+Year 5 content from the official Phase 2 page (the 2025 statement, in force for 2026). Mathu's **Year 5** section covers these, and the placement check starts here.
 
 **Number**
 - Read, write, order and round whole numbers to **1,000,000** (round to the nearest hundred thousand, ten thousand, thousand, hundred or ten). Count in 1,000s, 10,000s and 100,000s.
@@ -89,7 +89,7 @@ Year 5 content from the official Phase 2 page (the 2025 statement, in force for 
 - Likelihood words: impossible, unlikely, even chance, likely, certain.
 - Place events on a 0–1 line: 0 impossible, 0.5 even chance, 1 certain. (Calculating probabilities is Year 6.)
 
-**Where Year 5 stops and Year 6 starts** (so the stages don't overlap): Year 6 adds order of operations, square and cube numbers, decimals to thousandths and × ÷ by 1,000, fifths and simplifying, 1%, 20% and 75%, ≤ and ≥, the coordinate plane, mass and capacity conversions, triangle area, angles to 360° and angle facts, mean and range, and calculating probabilities.
+**Where Year 5 stops and Year 6 starts** (so the sections don’t overlap): Year 6 adds order of operations, square and cube numbers, decimals to thousandths and × ÷ by 1,000, fifths and simplifying, 1%, 20% and 75%, ≤ and ≥, the coordinate plane, mass and capacity conversions, triangle area, angles to 360° and angle facts, mean and range, and calculating probabilities.
 
 ---
 
@@ -237,7 +237,7 @@ This is the level that high-school entry tests and the later numeracy standard a
 
 ## Year 9 preview (what high school starts on)
 
-Mathu's **Year 9 Head Start** section gives a taste of these, so Year 9 doesn't start cold:
+Mathu's **High School Ready** section gives a taste of these, so Year 9 doesn't start cold:
 
 - **Number:**
   - scientific notation.

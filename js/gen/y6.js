@@ -7,7 +7,7 @@ const PLACES = [[10, 'ten'], [100, 'hundred'], [1000, 'thousand'], [10000, 'ten 
 
 export default [
   {
-    id: 'y6-place', unit: 'y7r', strand: 'Number', icon: '🔢', title: 'Big numbers & rounding', placement: true,
+    id: 'y6-place', unit: 'y6', strand: 'Number', icon: '🔢', title: 'Big numbers & rounding',
     curriculum: 'Y6: read, order and round whole numbers; place value',
     gen(d) {
       const t = pick(d === 1 ? ['round', 'value'] : ['round', 'value', 'times']);
@@ -43,7 +43,7 @@ export default [
     },
   },
   {
-    id: 'y6-order', unit: 'y7r', strand: 'Number', icon: '🧮', title: 'Order of operations', placement: true,
+    id: 'y6-order', unit: 'y6', strand: 'Number', icon: '🧮', title: 'Order of operations', placement: true,
     curriculum: 'Y6: brackets, exponents, × ÷, then + −',
     gen(d) {
       const T = [];
@@ -65,7 +65,7 @@ export default [
     },
   },
   {
-    id: 'y6-multdiv', unit: 'y7r', strand: 'Number', icon: '✖️', title: 'Multiply & divide', placement: true,
+    id: 'y6-multdiv', unit: 'y6', strand: 'Number', icon: '✖️', title: 'Multiply & divide', placement: true,
     curriculum: 'Y6: multiply by 2-digit numbers; divide with remainders',
     gen(d) {
       const t = pick(['mul', 'rem', 'ctx']);
@@ -101,7 +101,7 @@ export default [
     },
   },
   {
-    id: 'y6-sqcube', unit: 'y7r', strand: 'Number', icon: '🟦', title: 'Squares, cubes & factors',
+    id: 'y6-sqcube', unit: 'y6', strand: 'Number', icon: '🟦', title: 'Squares, cubes & factors',
     curriculum: 'Y6: squares to 144, cubes to 125, factor pairs',
     gen(d) {
       const t = pick(d === 1 ? ['sq', 'root', 'fp'] : ['sq', 'root', 'cube', 'fp', 'which']);
@@ -118,7 +118,7 @@ export default [
     },
   },
   {
-    id: 'y6-neg', unit: 'y7r', strand: 'Number', icon: '🌡️', title: 'Negative numbers',
+    id: 'y6-neg', unit: 'y6', strand: 'Number', icon: '🌡️', title: 'Negative numbers',
     curriculum: 'Y6: count through zero; compare negatives',
     gen(d) {
       const t = pick(['temp', 'line', 'count', 'colder']);
@@ -146,7 +146,7 @@ export default [
     },
   },
   {
-    id: 'y6-dec', unit: 'y7r', strand: 'Number', icon: '🔍', title: 'Decimals to thousandths', placement: true,
+    id: 'y6-dec', unit: 'y6', strand: 'Number', icon: '🔍', title: 'Decimals to thousandths', placement: true,
     curriculum: 'Y6: decimal place value, compare, ×÷ 10/100/1000',
     gen(d) {
       const t = pick(['value', 'compare', 'shift', 'shift']);
@@ -178,7 +178,7 @@ export default [
     },
   },
   {
-    id: 'y6-decadd', unit: 'y7r', strand: 'Number', icon: '➕', title: 'Add & subtract decimals',
+    id: 'y6-decadd', unit: 'y6', strand: 'Number', icon: '➕', title: 'Add & subtract decimals',
     curriculum: 'Y6: add and subtract decimals to 3 places',
     gen(d) {
       const dp = [[1, 1], [2, 1], [3, 1]][d - 1];
@@ -197,7 +197,7 @@ export default [
     },
   },
   {
-    id: 'y6-frac', unit: 'y7r', strand: 'Number', icon: '🍕', title: 'Equivalent fractions', placement: true,
+    id: 'y6-frac', unit: 'y6', strand: 'Number', icon: '🍕', title: 'Equivalent fractions',
     curriculum: 'Y6: equivalent fractions, simplest form, mixed ↔ improper',
     gen(d) {
       const t = pick(d === 1 ? ['missing', 'simplify'] : ['missing', 'simplify', 'toImp', 'toMixed']);
@@ -220,7 +220,7 @@ export default [
     },
   },
   {
-    id: 'y6-fracadd', unit: 'y7r', strand: 'Number', icon: '🥧', title: 'Add & subtract fractions',
+    id: 'y6-fracadd', unit: 'y6', strand: 'Number', icon: '🥧', title: 'Add & subtract fractions',
     curriculum: 'Y6: add/subtract fractions with related denominators',
     gen(d) {
       const base = pick([2, 3, 4, 5]);
@@ -245,7 +245,7 @@ export default [
     },
   },
   {
-    id: 'y6-fracof', unit: 'y7r', strand: 'Number', icon: '🍰', title: 'Fractions of amounts', placement: true,
+    id: 'y6-fracof', unit: 'y6', strand: 'Number', icon: '🍰', title: 'Fractions of amounts',
     curriculum: 'Y6: fraction of a whole number; find the whole',
     gen(d) {
       const b = pick([3, 4, 5, 6, 8, 10]);
@@ -261,7 +261,7 @@ export default [
     },
   },
   {
-    id: 'y6-pct', unit: 'y7r', strand: 'Number', icon: '💯', title: 'Percentages', placement: true,
+    id: 'y6-pct', unit: 'y6', strand: 'Number', icon: '💯', title: 'Percentages', placement: true,
     curriculum: 'Y6: fraction–decimal–% equivalents; common % of amounts',
     gen(d) {
       const t = pick(d === 1 ? ['eq', 'of'] : ['eq', 'of', 'of', 'whole']);
@@ -289,7 +289,7 @@ export default [
     },
   },
   {
-    id: 'y6-money', unit: 'y7r', strand: 'Number', icon: '💵', title: 'Money: change & discounts',
+    id: 'y6-money', unit: 'y6', strand: 'Number', icon: '💵', title: 'Money: change & discounts',
     curriculum: 'Y6: % discounts; total cost and change',
     gen(d) {
       if (Math.random() < 0.5) {
@@ -311,7 +311,7 @@ export default [
     },
   },
   {
-    id: 'y6-alg', unit: 'y7r', strand: 'Algebra', icon: '⚖️', title: 'Missing numbers', placement: true,
+    id: 'y6-alg', unit: 'y6', strand: 'Algebra', icon: '⚖️', title: 'Missing numbers', placement: true,
     curriculum: 'Y6: open number sentences, balance, true/false with inequalities',
     gen(d) {
       const t = pick(d === 1 ? ['mx', 'div'] : ['mx', 'div', 'br', 'tf']);
@@ -326,7 +326,7 @@ export default [
     },
   },
   {
-    id: 'y6-pattern', unit: 'y7r', strand: 'Algebra', icon: '🧩', title: 'Growing patterns',
+    id: 'y6-pattern', unit: 'y6', strand: 'Algebra', icon: '🧩', title: 'Growing patterns',
     curriculum: 'Y6: describe pattern rules; predict terms; tables',
     gen(d) {
       const a = rand(1, 9), s = rand(2, d === 1 ? 5 : 9) + (d === 3 ? 0.5 * rand(0, 1) : 0);
@@ -339,7 +339,7 @@ export default [
     },
   },
   {
-    id: 'y6-measure', unit: 'y7r', strand: 'Measurement', icon: '📏', title: 'Converting units', placement: true,
+    id: 'y6-measure', unit: 'y6', strand: 'Measurement', icon: '📏', title: 'Converting units',
     curriculum: 'Y6: m/cm, kg/g, L/mL, km/m with decimals',
     gen(d) {
       const C = [['m', 'cm', 100], ['km', 'm', 1000], ['kg', 'g', 1000], ['L', 'mL', 1000], ['cm', 'mm', 10]];
@@ -355,7 +355,7 @@ export default [
     },
   },
   {
-    id: 'y6-time', unit: 'y7r', strand: 'Measurement', icon: '⏰', title: 'Time',
+    id: 'y6-time', unit: 'y6', strand: 'Measurement', icon: '⏰', title: 'Time',
     curriculum: 'Y6: 12↔24-hour time, elapsed time, convert units of time',
     gen(d) {
       const t = pick(['24', 'elapsed', 'conv']);
@@ -381,7 +381,7 @@ export default [
     },
   },
   {
-    id: 'y6-area', unit: 'y7r', strand: 'Measurement', icon: '📐', title: 'Area & volume',
+    id: 'y6-area', unit: 'y6', strand: 'Measurement', icon: '📐', title: 'Area & volume',
     curriculum: 'Y6: area of rectangles and right-angled triangles; volume of boxes',
     gen(d) {
       const t = pick(d === 1 ? ['rect', 'box'] : ['rect', 'tri', 'box', 'perim']);
@@ -393,7 +393,7 @@ export default [
     },
   },
   {
-    id: 'y6-angles', unit: 'y7r', strand: 'Geometry', icon: '📐', title: 'Angles', placement: true,
+    id: 'y6-angles', unit: 'y6', strand: 'Geometry', icon: '📐', title: 'Angles', placement: true,
     curriculum: 'Y6: angles on a line, at a point, vertically opposite; triangle and quadrilateral sums',
     gen(d) {
       const t = pick(d === 1 ? ['line', 'classify'] : ['line', 'point', 'tri', 'quad', 'classify']);
@@ -408,7 +408,7 @@ export default [
     },
   },
   {
-    id: 'y6-shapes', unit: 'y7r', strand: 'Geometry', icon: '🔷', title: 'Shapes & symmetry',
+    id: 'y6-shapes', unit: 'y6', strand: 'Geometry', icon: '🔷', title: 'Shapes & symmetry',
     curriculum: 'Y6: classify triangles and quadrilaterals; rotational symmetry; prisms and pyramids',
     gen() {
       const t = pick(['tri', 'quad', 'sym', 'solid']);
@@ -434,7 +434,7 @@ export default [
     },
   },
   {
-    id: 'y6-stats', unit: 'y7r', strand: 'Statistics', icon: '📊', title: 'Mean & range', placement: true,
+    id: 'y6-stats', unit: 'y6', strand: 'Statistics', icon: '📊', title: 'Mean & range',
     curriculum: 'Y6: calculate the mean and range',
     gen(d) {
       const n = d === 1 ? 4 : 5 + rand(0, 1);
@@ -451,7 +451,7 @@ export default [
     },
   },
   {
-    id: 'y6-prob', unit: 'y7r', strand: 'Probability', icon: '🎲', title: 'Probability',
+    id: 'y6-prob', unit: 'y6', strand: 'Probability', icon: '🎲', title: 'Probability',
     curriculum: 'Y6: sample space; probability as a fraction; complements',
     gen(d) {
       const t = pick(['die', 'bag', 'comp', 'words']);

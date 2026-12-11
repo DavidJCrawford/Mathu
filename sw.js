@@ -1,5 +1,5 @@
 // Offline support: network first for fresh updates, cache fallback when offline.
-const CACHE = 'mathu-v3';
+const CACHE = 'mathu-v1';
 const CORE = ['./', 'index.html', 'css/style.css', 'js/app.js', 'js/store.js', 'js/game.js', 'js/learn.js', 'js/sound.js', 'js/skills.js', 'js/facts.js', 'js/util.js', 'js/visuals.js', 'js/songs.js', 'js/characters.js', 'js/gen/q.js', 'js/gen/y5.js', 'js/gen/y6.js', 'js/gen/y7.js', 'js/gen/y8.js', 'js/gen/y9.js', 'assets/miku.jpg', 'manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {

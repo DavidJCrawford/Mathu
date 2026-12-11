@@ -52,7 +52,7 @@ export default [
     },
   },
   {
-    id: 'y7-hcf', unit: 'y7', strand: 'Number', icon: '🤝', title: 'HCF & LCM',
+    id: 'y7-hcf', unit: 'y7', strand: 'Number', icon: '🤝', title: 'HCF & LCM', placement: true,
     curriculum: 'Y7: HCF of numbers under 100; LCM of numbers under 10',
     gen(d) {
       if (Math.random() < 0.55) {
@@ -69,7 +69,7 @@ export default [
     },
   },
   {
-    id: 'y7-int', unit: 'y7', strand: 'Number', icon: '↔️', title: 'Integers: add & subtract',
+    id: 'y7-int', unit: 'y7', strand: 'Number', icon: '↔️', title: 'Integers: add & subtract', placement: true,
     curriculum: 'Y7: integers on a number line; add and subtract; additive inverse',
     gen(d) {
       const t = pick(['add', 'add', 'ctx', 'inv']);
@@ -154,7 +154,7 @@ export default [
     },
   },
   {
-    id: 'y7-fracadd', unit: 'y7', strand: 'Number', icon: '🥧', title: 'Adding any fractions',
+    id: 'y7-fracadd', unit: 'y7', strand: 'Number', icon: '🥧', title: 'Adding any fractions', placement: true,
     curriculum: 'Y7: add/subtract fractions and mixed numbers, simplest form',
     gen(d) {
       let b1, b2;
@@ -192,7 +192,7 @@ export default [
     },
   },
   {
-    id: 'y7-pct', unit: 'y7', strand: 'Number', icon: '💯', title: 'Percentages of amounts',
+    id: 'y7-pct', unit: 'y7', strand: 'Number', icon: '💯', title: 'Percentages of amounts', placement: true,
     curriculum: 'Y7: % of whole numbers; find the whole',
     gen(d) {
       if (Math.random() < 0.6) {
@@ -243,7 +243,7 @@ export default [
     },
   },
   {
-    id: 'y7-eq', unit: 'y7', strand: 'Algebra', icon: '⚖️', title: 'Solving equations',
+    id: 'y7-eq', unit: 'y7', strand: 'Algebra', icon: '⚖️', title: 'Solving equations', placement: true,
     curriculum: 'Y7: form and solve one- and two-step equations',
     gen(d) {
       const x = rand(d === 3 ? -9 : 1, 15) || 4;
@@ -342,7 +342,7 @@ export default [
     },
   },
   {
-    id: 'y7-angles', unit: 'y7', strand: 'Geometry', icon: '📐', title: 'Angles & parallel lines',
+    id: 'y7-angles', unit: 'y7', strand: 'Geometry', icon: '📐', title: 'Angles & parallel lines', placement: true,
     curriculum: 'Y7: corresponding, alternate and co-interior angles; angle equations; isosceles triangles',
     gen(d) {
       const t = pick(['par', 'par', 'eq', 'iso']);

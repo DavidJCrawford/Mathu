@@ -1,4 +1,4 @@
-// Year 9 Head Start: a preview of Year 9 (NZC Phase 4) plus entry-test style mental maths.
+// High School Ready: a preview of Year 9 (NZC Phase 4) plus entry-test style mental maths.
 import { rand, pick, shuffle, fmt, r, gcd, simplify, name } from '../util.js';
 import { num, mc, frac, F, Fs, mixed, money, steps, deg } from './q.js';
 import * as V from '../visuals.js';
@@ -25,7 +25,7 @@ export default [
     },
   },
   {
-    id: 'y9-index', unit: 'y9', strand: 'Number', icon: '🧨', title: 'Powers & reciprocals',
+    id: 'y9-index', unit: 'y9', strand: 'Number', icon: '🧨', title: 'Powers & reciprocals', placement: true,
     curriculum: 'Y9: powers of 2; x⁰ and x¹; negative powers; reciprocals; (−3)² vs −3²',
     gen(d) {
       const t = pick(['p2', 'zero', 'negsq', 'negpow', 'recip']);
@@ -38,7 +38,7 @@ export default [
     },
   },
   {
-    id: 'y9-intmul', unit: 'y9', strand: 'Number', icon: '✴️', title: 'Integers: × and ÷',
+    id: 'y9-intmul', unit: 'y9', strand: 'Number', icon: '✴️', title: 'Integers: × and ÷', placement: true,
     curriculum: 'Y9: all four operations with integers',
     gen(d) {
       const a = rand(2, 12) * pick([1, -1]), b = rand(2, 12) * pick([1, -1]);
@@ -50,7 +50,7 @@ export default [
     },
   },
   {
-    id: 'y9-fracdiv', unit: 'y9', strand: 'Number', icon: '➗', title: 'Dividing fractions',
+    id: 'y9-fracdiv', unit: 'y9', strand: 'Number', icon: '➗', title: 'Dividing fractions', placement: true,
     curriculum: 'Y9: divide by a fraction; all four operations with fractions',
     gen(d) {
       if (d === 1 || Math.random() < 0.3) {
@@ -80,7 +80,7 @@ export default [
     },
   },
   {
-    id: 'y9-pctmult', unit: 'y9', strand: 'Number', icon: '🔁', title: 'Percentage multipliers',
+    id: 'y9-pctmult', unit: 'y9', strand: 'Number', icon: '🔁', title: 'Percentage multipliers', placement: true,
     curriculum: 'Y9: increase/decrease by a percentage using decimal multipliers; one number as a % of another',
     gen(d) {
       const t = pick(['mult', 'apply', 'as']);
@@ -105,7 +105,7 @@ export default [
     },
   },
   {
-    id: 'y9-eq', unit: 'y9', strand: 'Algebra', icon: '🧷', title: 'Harder equations',
+    id: 'y9-eq', unit: 'y9', strand: 'Algebra', icon: '🧷', title: 'Harder equations', placement: true,
     curriculum: 'Y9: linear equations with fractions, decimals and brackets',
     gen(d) {
       const t = pick(['frac', 'br', 'div', 'dec']);
@@ -132,7 +132,7 @@ export default [
     },
   },
   {
-    id: 'y9-pyth', unit: 'y9', strand: 'Measurement', icon: '📐', title: 'Pythagoras',
+    id: 'y9-pyth', unit: 'y9', strand: 'Measurement', icon: '📐', title: 'Pythagoras', placement: true,
     curriculum: 'Y9: Pythagoras’ theorem; Pythagorean triples',
     gen(d) {
       const [a0, b0, c0] = pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [6, 8, 10]]);

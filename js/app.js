@@ -154,7 +154,7 @@ function askPlacement(first) {
   modal(`<div class="center stack">
     <div style="font-size:60px">🎼</div>
     <h2>${first ? 'Quick sound check?' : 'Placement check'}</h2>
-    <p class="muted">${learn.buildPlacement().length} questions on Year 6 maths. Don’t worry if some are tricky. This finds where to start, so you skip what you already know.</p>
+    <p class="muted">It starts with Year 5 questions and moves up a year each time you do well, all the way to High School Ready. It stops when the questions get too tricky, so don’t worry about the hard ones. It takes 6 to 30 questions.</p>
     <button class="btn wide" data-m="go">Start the check</button>
     <button class="btn ghost wide" data-m="skip">${first ? 'Skip, start from the beginning' : 'Not now'}</button>
   </div>`, (el, close) => {
@@ -227,7 +227,7 @@ function renderPractice() {
     ${opt('warmup', '⚡', 'Fact warm-up', 'Two minutes on times-table and division facts. It picks the facts you find hard and shows a quick strategy for each.')}
     ${opt('review', '🔁', 'Review', due.length ? `${due.length} skill${due.length > 1 ? 's' : ''} ready to review: ${due.slice(0, 4).map((s) => h(s.title)).join(', ')}${due.length > 4 ? '…' : ''}` : 'Mixed questions from skills you’ve learned, so they stick.')}
     ${UNITS.map((u) => opt('mixed', '🎲', `Mixed: ${h(u.title)}`, `${SKILLS.filter((s) => s.unit === u.id).length} skills, mixed together`, u.id)).join('')}
-    ${opt('placement', '🎼', 'Placement check', 'Re-run the Year 6 check to update your starting points.')}
+    ${opt('placement', '🎼', 'Placement check', 'Find your level, from Year 5 up to High School Ready.')}
   </div>`;
 }
 
@@ -374,7 +374,7 @@ function renderProfile() {
   </div>
   <div class="card" style="margin-bottom:16px">
     <h3>Backup</h3>
-    <p class="muted small">Progress saves on this iPad automatically. Save a backup to the Files app now and then, in case Safari’s data gets cleared.</p>
+    <p class="muted small">Progress saves on this device automatically. Save a backup file now and then, in case the browser’s data gets cleared.</p>
     <div class="row" style="flex-wrap:wrap"><button class="btn" data-act="backup">💾 Save backup</button><button class="btn ghost" data-act="restore">📂 Restore backup</button></div>
     <input type="file" id="file" accept="application/json,.json" class="hidden">
   </div>
@@ -389,7 +389,7 @@ ACTIONS.restore = () => {
   f.onchange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    modal(`<div class="center stack"><h2>Restore this backup?</h2><p class="muted">It replaces the progress on this iPad.</p><button class="btn pink wide" data-m="y">Restore</button><button class="btn ghost wide" data-m="n">Cancel</button></div>`, (el, close) => {
+    modal(`<div class="center stack"><h2>Restore this backup?</h2><p class="muted">It replaces the progress on this device.</p><button class="btn pink wide" data-m="y">Restore</button><button class="btn ghost wide" data-m="n">Cancel</button></div>`, (el, close) => {
       el.querySelector('[data-m=n]').onclick = close;
       el.querySelector('[data-m=y]').onclick = () => { close(); restoreFrom(file); };
     });
@@ -478,7 +478,7 @@ function renderParent() {
 }
 ACTIONS.leaveparent = () => { parentUnlocked = false; tab = 'profile'; render(); };
 ACTIONS.newpin = () => pinPad('New 4-digit PIN', (pin) => { store.get().parent.pin = pin; store.save(); toast('PIN changed'); });
-ACTIONS.wipe = () => modal(`<div class="center stack"><h2>Reset everything?</h2><p class="muted">All XP, stars, stickers and streaks on this iPad will be deleted. This can’t be undone unless you have a backup file.</p><button class="btn bad wide" data-m="y">Yes, reset</button><button class="btn ghost wide" data-m="n">Cancel</button></div>`, (el, close) => {
+ACTIONS.wipe = () => modal(`<div class="center stack"><h2>Reset everything?</h2><p class="muted">All XP, stars, stickers and streaks on this device will be deleted. This can’t be undone unless you have a backup file.</p><button class="btn bad wide" data-m="y">Yes, reset</button><button class="btn ghost wide" data-m="n">Cancel</button></div>`, (el, close) => {
   el.querySelector('[data-m=n]').onclick = close;
   el.querySelector('[data-m=y]').onclick = () => { close(); store.reset(); parentUnlocked = false; tab = 'learn'; render(); };
 });
@@ -490,7 +490,7 @@ function startLesson(mode, arg) {
   if (mode === 'skill') { qs = learn.buildLesson(arg); title = skillById(arg).title; }
   else if (mode === 'review') { qs = learn.buildReview(); title = 'Review'; }
   else if (mode === 'mixed') { qs = learn.buildMixed(arg); title = 'Mixed challenge'; }
-  else if (mode === 'placement') { qs = learn.buildPlacement(); title = 'Placement check'; }
+  else if (mode === 'placement') { qs = learn.placementBlock(UNITS[0].id); title = 'Placement check'; }
   else if (mode === 'warmup') { qs = Array.from({ length: 15 }, () => genFact()); title = 'Fact warm-up'; }
   if (!qs || !qs.length) return;
   lesson = {
@@ -499,7 +499,8 @@ function startLesson(mode, arg) {
     correct: 0, combo: 0, maxCombo: 0, retries: 0,
     input: '', sel: null, phase: 'answer', showHint: false,
     started: Date.now(), qStart: Date.now(), active: 0,
-    placement: {},
+    placement: {},   // skillId -> true/false
+    block: 0,        // index into UNITS of the year being checked
   };
   window.scrollTo(0, 0);
   render();
@@ -521,7 +522,8 @@ function renderLesson() {
   const L = lesson;
   if (L.phase === 'done') return renderResults();
   const q = currentQ();
-  const progress = (L.i / L.qs.length) * 100;
+  // Placement can add a block per year, so measure it against the longest possible check.
+  const progress = (L.i / (L.mode === 'placement' ? SKILLS.filter((s) => s.placement).length : L.qs.length)) * 100;
   const isChoice = q.type === 'choice';
   const fb = L.phase === 'feedback';
   const ok = L.lastOk;
@@ -603,7 +605,7 @@ function check() {
   if (q.fact) recordFact(q.fact, ok, ms);
   if (first) {
     if (q.skill && L.mode !== 'warmup') learn.record(q.skill, ok);
-    if (L.mode === 'placement') { const r = L.placement[q.skill] || (L.placement[q.skill] = { correct: 0, total: 0 }); r.total++; if (ok) r.correct++; }
+    if (L.mode === 'placement') L.placement[q.skill] = ok;
     if (ok) L.correct++;
   }
   if (ok) {
@@ -633,6 +635,18 @@ function next() {
   const L = lesson;
   L.i++;
   L.input = ''; L.sel = null; L.showHint = false; L.phase = 'answer'; L.qStart = Date.now();
+  if (L.i >= L.qs.length && L.mode === 'placement') {
+    // End of a year's block: move up a year if she passed it and there is one.
+    const u = UNITS[L.block];
+    if (learn.blockPassed(u.id, L.placement) && L.block < UNITS.length - 1) {
+      L.block++;
+      const more = learn.placementBlock(UNITS[L.block].id);
+      L.qs.push(...more);
+      L.total += more.length;
+      sfx.unlock();
+      toast(`Nice! Moving up to ${UNITS[L.block].title}`);
+    }
+  }
   if (L.i >= L.qs.length) return finish();
   renderLesson();
 }
@@ -660,7 +674,7 @@ function finish() {
     for (const id of Object.keys(bySkill)) learn.finishSkillLesson(id, Math.round(pct * bySkill[id].length), bySkill[id].length, { review: true });
     res.quests.push(...game.questEvent('review'));
   } else if (L.mode === 'placement') {
-    learn.applyPlacement(L.placement);
+    res.startUnit = learn.applyPlacement(L.placement);
   } else if (L.mode === 'warmup') {
     res.quests.push(...game.questEvent('warmup'));
   }
@@ -690,7 +704,7 @@ function renderResults() {
   const r = L.res;
   const pct = Math.round(r.pct * 100);
   const headline = L.mode === 'placement' ? 'Sound check complete!' : pct === 100 ? 'Perfect performance!' : pct >= 80 ? 'Great show!' : pct >= 50 ? 'Good practice!' : 'Thanks for practising!';
-  const sub = L.mode === 'placement' ? (Object.values(L.placement).some((x) => x.correct > 0) ? 'Your path is set up. Skills you already know have stars, so you can jump ahead.' : 'Your path starts at the beginning. Every lesson will build you up!')
+  const sub = L.mode === 'placement' ? `You’re starting in ${UNITS.find((u) => u.id === r.startUnit).title}. Skills you already know have stars, and anything you missed is first in line.`
     : r.levelUp ? `${skillById(L.arg).title} is now ${'⭐'.repeat(r.levelUp)}${r.levelUp === 3 ? ': mastered!' : ''}`
     : L.mode === 'skill' && pct < 80 ? 'Get 80% or more to earn the next star. Try again when you’re ready.' : 'Every bit of practice counts.';
   $app.innerHTML = `<main class="screen full" style="max-width:640px"><div class="center stack" style="margin-top:3vh">

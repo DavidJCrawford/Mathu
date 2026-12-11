@@ -1,6 +1,4 @@
-// Year 5: covering Year 5 content (NZC Phase 2, Year 5): the base that Year 6 builds on.
-// Each skill names the Year 6 skill it leads into (feeds). If the placement check shows a gap in that
-// Year 6 skill, the app suggests the Year 5 skill first.
+// Year 5 (NZC Phase 2, Year 5): the base that Year 6 builds on.
 import { rand, pick, shuffle, fmt, r, gcd, name } from '../util.js';
 import { num, mc, frac, F, Fs, money, steps } from './q.js';
 import * as V from '../visuals.js';
@@ -11,7 +9,7 @@ const dp2 = (x) => x.toFixed(2);
 
 export default [
   {
-    id: 'y5-place', unit: 'y5', strand: 'Number', icon: '🔢', title: 'Numbers to a million', feeds: 'y6-place',
+    id: 'y5-place', unit: 'y5', strand: 'Number', icon: '🔢', title: 'Numbers to a million', placement: true,
     curriculum: 'Y5: read, order and round whole numbers up to 1,000,000',
     gen(d) {
       const t = pick(['value', 'round', 'order', 'count']);
@@ -58,7 +56,7 @@ export default [
     },
   },
   {
-    id: 'y5-neg', unit: 'y5', strand: 'Number', icon: '🧊', title: 'Below zero', feeds: 'y6-neg',
+    id: 'y5-neg', unit: 'y5', strand: 'Number', icon: '🧊', title: 'Below zero',
     curriculum: 'Y5: count back through 0 into negative numbers; negative numbers in context',
     gen(d) {
       const t = pick(d === 1 ? ['line', 'count', 'smaller'] : ['line', 'count', 'smaller', 'temp', 'temp']);
@@ -91,7 +89,7 @@ export default [
     },
   },
   {
-    id: 'y5-addsub', unit: 'y5', strand: 'Number', icon: '➕', title: 'Add & subtract big numbers', feeds: 'y6-place',
+    id: 'y5-addsub', unit: 'y5', strand: 'Number', icon: '➕', title: 'Add & subtract big numbers',
     curriculum: 'Y5: add and subtract increasingly large whole numbers',
     gen(d) {
       const digits = [3, 4, 5][d - 1];
@@ -108,7 +106,7 @@ export default [
     },
   },
   {
-    id: 'y5-tables', unit: 'y5', strand: 'Number', icon: '🎹', title: 'Times tables to 12', feeds: 'y6-multdiv',
+    id: 'y5-tables', unit: 'y5', strand: 'Number', icon: '🎹', title: 'Times tables to 12', placement: true,
     curriculum: 'Y5: recall × and ÷ facts for the 2s to 12s; count in 11s and 12s',
     gen(d) {
       const t = pick(['mul', 'div', 'missing', 'count']);
@@ -122,7 +120,7 @@ export default [
     },
   },
   {
-    id: 'y5-mult', unit: 'y5', strand: 'Number', icon: '✖️', title: 'Multiplying bigger numbers', feeds: 'y6-multdiv',
+    id: 'y5-mult', unit: 'y5', strand: 'Number', icon: '✖️', title: 'Multiplying bigger numbers',
     curriculum: 'Y5: multiply 3–4 digit numbers by 1 digit and 2 digits by 2 digits; mental strategies',
     gen(d) {
       const t = pick(d === 1 ? ['by1', 'by1', 'mental'] : d === 2 ? ['by1', 'by2', 'mental'] : ['by1', 'by2', 'by2', 'mental']);
@@ -140,7 +138,7 @@ export default [
     },
   },
   {
-    id: 'y5-div', unit: 'y5', strand: 'Number', icon: '➗', title: 'Division & remainders', feeds: 'y6-multdiv',
+    id: 'y5-div', unit: 'y5', strand: 'Number', icon: '➗', title: 'Division & remainders',
     curriculum: 'Y5: divide up to 4-digit numbers by 1 digit, with remainders; interpret remainders',
     gen(d) {
       const t = pick(d === 1 ? ['exact', 'rem'] : ['exact', 'rem', 'context', 'share']);
@@ -171,7 +169,7 @@ export default [
     },
   },
   {
-    id: 'y5-factors', unit: 'y5', strand: 'Number', icon: '🧱', title: 'Factors & multiples', feeds: 'y6-sqcube',
+    id: 'y5-factors', unit: 'y5', strand: 'Number', icon: '🧱', title: 'Factors & multiples',
     curriculum: 'Y5: factors and factor pairs; multiples',
     gen(d) {
       const t = pick(['isfactor', 'pair', 'multiple', 'count']);
@@ -197,7 +195,7 @@ export default [
     },
   },
   {
-    id: 'y5-dec', unit: 'y5', strand: 'Number', icon: '🔍', title: 'Tenths & hundredths', feeds: 'y6-dec',
+    id: 'y5-dec', unit: 'y5', strand: 'Number', icon: '🔍', title: 'Tenths & hundredths', placement: true,
     curriculum: 'Y5: decimals to two places; compare and order; × and ÷ by 10 and 100',
     gen(d) {
       const t = pick(d === 1 ? ['hundredths', 'compare', 'x10'] : ['hundredths', 'compare', 'compare', 'x10', 'div', 'round']);
@@ -228,7 +226,7 @@ export default [
     },
   },
   {
-    id: 'y5-decadd', unit: 'y5', strand: 'Number', icon: '🧾', title: 'Adding decimals', feeds: 'y6-decadd',
+    id: 'y5-decadd', unit: 'y5', strand: 'Number', icon: '🧾', title: 'Adding decimals',
     curriculum: 'Y5: add and subtract decimals to two places',
     gen(d) {
       const a = rand(d === 1 ? 11 : 101, d === 3 ? 4999 : 999) / 100, b = rand(11, d === 3 ? 2999 : 499) / 100;
@@ -239,7 +237,7 @@ export default [
     },
   },
   {
-    id: 'y5-fdp', unit: 'y5', strand: 'Number', icon: '🔄', title: 'Halves, quarters & percents', feeds: 'y6-pct',
+    id: 'y5-fdp', unit: 'y5', strand: 'Number', icon: '🔄', title: 'Halves, quarters & percents',
     curriculum: 'Y5: decimal equivalents of 1/2, 1/4, 3/4; 10%, 25%, 50% as fractions and decimals',
     gen() {
       const facts = [[1, 2, '0.5', 50], [1, 4, '0.25', 25], [3, 4, '0.75', 75], [1, 10, '0.1', 10]];
@@ -254,7 +252,7 @@ export default [
     },
   },
   {
-    id: 'y5-frac', unit: 'y5', strand: 'Number', icon: '🍕', title: 'Fraction families', feeds: 'y6-frac',
+    id: 'y5-frac', unit: 'y5', strand: 'Number', icon: '🍕', title: 'Fraction families',
     curriculum: 'Y5: families of equivalent fractions; compare when one denominator is a multiple of the other; improper fractions',
     gen(d) {
       const t = pick(d === 1 ? ['equiv', 'compare'] : ['equiv', 'compare', 'improper']);
@@ -277,7 +275,7 @@ export default [
     },
   },
   {
-    id: 'y5-fracadd', unit: 'y5', strand: 'Number', icon: '🥧', title: 'Adding related fractions', feeds: 'y6-fracadd',
+    id: 'y5-fracadd', unit: 'y5', strand: 'Number', icon: '🥧', title: 'Adding related fractions',
     curriculum: 'Y5: add and subtract fractions where one denominator is a multiple of the other',
     gen(d) {
       if (d === 1) {
@@ -298,7 +296,7 @@ export default [
     },
   },
   {
-    id: 'y5-fracof', unit: 'y5', strand: 'Number', icon: '🍰', title: 'Parts of amounts', feeds: 'y6-fracof',
+    id: 'y5-fracof', unit: 'y5', strand: 'Number', icon: '🍰', title: 'Parts of amounts', placement: true,
     curriculum: 'Y5: non-unit fraction of a number; 10%, 25%, 50% of a number; find the whole from a part',
     gen(d) {
       const t = pick(d === 1 ? ['frac', 'pct'] : ['frac', 'pct', 'whole', 'wholepct']);
@@ -321,7 +319,7 @@ export default [
     },
   },
   {
-    id: 'y5-money', unit: 'y5', strand: 'Number', icon: '💰', title: 'Money & change', feeds: 'y6-money',
+    id: 'y5-money', unit: 'y5', strand: 'Number', icon: '💰', title: 'Money & change',
     curriculum: 'Y5: totals in dollars and cents; change from the nearest $10; rounding to the nearest dollar',
     gen(d) {
       const t = pick(d === 1 ? ['total', 'round'] : ['total', 'change', 'change', 'round']);
@@ -340,7 +338,7 @@ export default [
     },
   },
   {
-    id: 'y5-compare', unit: 'y5', strand: 'Algebra', icon: '⚖️', title: 'Balance & compare', feeds: 'y6-alg',
+    id: 'y5-compare', unit: 'y5', strand: 'Algebra', icon: '⚖️', title: 'Balance & compare',
     curriculum: 'Y5: use =, <, > to compare expressions; complete open number sentences',
     gen(d) {
       const t = pick(d === 1 ? ['open', 'sym'] : ['open', 'sym', 'sym']);
@@ -362,7 +360,7 @@ export default [
     },
   },
   {
-    id: 'y5-pattern', unit: 'y5', strand: 'Algebra', icon: '🧩', title: 'Step patterns', feeds: 'y6-pattern',
+    id: 'y5-pattern', unit: 'y5', strand: 'Algebra', icon: '🧩', title: 'Step patterns',
     curriculum: 'Y5: growing and shrinking patterns with a constant step, including decimal steps',
     gen(d) {
       const t = pick(d === 1 ? ['next'] : ['next', 'nth']);
@@ -378,7 +376,7 @@ export default [
     },
   },
   {
-    id: 'y5-length', unit: 'y5', strand: 'Measurement', icon: '📏', title: 'mm, cm, m, km', feeds: 'y6-measure',
+    id: 'y5-length', unit: 'y5', strand: 'Measurement', icon: '📏', title: 'mm, cm, m, km',
     curriculum: 'Y5: know mm/cm/m/km relationships; convert m ↔ cm; mixed and decimal units',
     gen(d) {
       const conv = [
@@ -399,7 +397,7 @@ export default [
     },
   },
   {
-    id: 'y5-perim', unit: 'y5', strand: 'Measurement', icon: '🟩', title: 'Perimeter, area & cubes', feeds: 'y6-area',
+    id: 'y5-perim', unit: 'y5', strand: 'Measurement', icon: '🟩', title: 'Perimeter, area & cubes', placement: true,
     curriculum: 'Y5: perimeter of polygons; area of rectangles; same area, different perimeter; volume by layers of cubes',
     gen(d) {
       const t = pick(d === 1 ? ['rectP', 'rectA', 'poly'] : ['rectP', 'rectA', 'poly', 'layers', 'samearea']);
@@ -428,7 +426,7 @@ export default [
     },
   },
   {
-    id: 'y5-angles', unit: 'y5', strand: 'Measurement', icon: '📐', title: 'Types of angle', feeds: 'y6-angles',
+    id: 'y5-angles', unit: 'y5', strand: 'Measurement', icon: '📐', title: 'Types of angle', placement: true,
     curriculum: 'Y5: classify angles as acute, right, obtuse, straight or reflex',
     gen(d) {
       const types = ['acute', 'right', 'obtuse', 'straight', 'reflex'];
@@ -442,7 +440,7 @@ export default [
     },
   },
   {
-    id: 'y5-time', unit: 'y5', strand: 'Measurement', icon: '⏰', title: 'am, pm & 24-hour time', feeds: 'y6-time',
+    id: 'y5-time', unit: 'y5', strand: 'Measurement', icon: '⏰', title: 'am, pm & 24-hour time',
     curriculum: 'Y5: tell the time; durations using am/pm and 24-hour time',
     gen(d) {
       const t = pick(d === 1 ? ['to24', 'from24'] : ['to24', 'from24', 'dur', 'dur']);
@@ -461,7 +459,7 @@ export default [
     },
   },
   {
-    id: 'y5-shapes', unit: 'y5', strand: 'Geometry', icon: '🧊', title: 'Prisms, nets & moves', feeds: 'y6-shapes',
+    id: 'y5-shapes', unit: 'y5', strand: 'Geometry', icon: '🧊', title: 'Prisms, nets & moves',
     curriculum: 'Y5: parallel and perpendicular lines; prisms (faces, edges, vertices) and nets; reflection, translation, rotation',
     gen(d) {
       const t = pick(d === 1 ? ['lines', 'prism'] : ['lines', 'prism', 'move', 'net']);
@@ -501,7 +499,7 @@ export default [
     },
   },
   {
-    id: 'y5-stats', unit: 'y5', strand: 'Statistics', icon: '📊', title: 'Reading graphs & data', feeds: 'y6-stats',
+    id: 'y5-stats', unit: 'y5', strand: 'Statistics', icon: '📊', title: 'Reading graphs & data',
     curriculum: 'Y5: read frequencies from tables and graphs; categorical vs numerical data; grouped data',
     gen(d) {
       const t = pick(d === 1 ? ['read', 'most'] : ['read', 'most', 'diff', 'kind']);
@@ -531,7 +529,7 @@ export default [
     },
   },
   {
-    id: 'y5-chance', unit: 'y5', strand: 'Probability', icon: '🎯', title: 'Chance words & the 0–1 line', feeds: 'y6-prob',
+    id: 'y5-chance', unit: 'y5', strand: 'Probability', icon: '🎯', title: 'Chance words & the 0–1 line',
     curriculum: 'Y5: likelihood words; place events on a 0–1 scale; 0 impossible, 0.5 even chance, 1 certain',
     gen(d) {
       const words = ['impossible', 'unlikely', 'even chance', 'likely', 'certain'];
