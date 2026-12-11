@@ -48,16 +48,17 @@ export default [
     gen(d) {
       const T = [];
       const a = rand(2, 9), b = rand(2, 9), c = rand(2, 9);
+      const q = rand(2, 5); // squares stay small (2² to 5²), like the curriculum's 2 + 3² × 2
       T.push(() => [`${a} + ${b} × ${c}`, a + b * c, `× first: ${b} × ${c} = ${b * c}, then ${a} + ${b * c} = ${a + b * c}.`]);
       T.push(() => [`(${a} + ${b}) × ${c}`, (a + b) * c, `Brackets first: ${a} + ${b} = ${a + b}, then × ${c} = ${(a + b) * c}.`]);
       T.push(() => { const big = b * c + rand(1, 20); return [`${big} − ${b} × ${c}`, big - b * c, `× first: ${b} × ${c} = ${b * c}, then ${big} − ${b * c} = ${big - b * c}.`]; });
       if (d >= 2) {
-        T.push(() => [`${a} + ${b}² × 2`, a + b * b * 2, `Exponent first: ${b}² = ${b * b}. Then × 2 = ${b * b * 2}. Then + ${a} = ${a + b * b * 2}.`]);
+        T.push(() => [`${a} + ${q}² × 2`, a + q * q * 2, `Exponent first: ${q}² = ${q * q}. Then × 2 = ${q * q * 2}. Then + ${a} = ${a + q * q * 2}.`]);
         T.push(() => { const p = a * b; return [`${p * c} ÷ ${c} − ${a} × 2`, p - a * 2, `÷ and × first: ${p * c} ÷ ${c} = ${p}, ${a} × 2 = ${a * 2}. Then ${p} − ${a * 2} = ${p - 2 * a}.`]; });
       }
       if (d >= 3) {
-        T.push(() => { const x = a + b; return [`(${x} − ${b})² + ${c} × 3`, a * a + c * 3, `Brackets: ${x} − ${b} = ${a}. Exponent: ${a}² = ${a * a}. × : ${c} × 3 = ${c * 3}. Add: ${a * a + c * 3}.`]; });
-        T.push(() => { const k = rand(2, 6); return [`${b * c * k} ÷ (${b} × ${c}) + ${a}²`, k + a * a, `Brackets: ${b} × ${c} = ${b * c}. ${b * c * k} ÷ ${b * c} = ${k}. ${a}² = ${a * a}. ${k} + ${a * a} = ${k + a * a}.`]; });
+        T.push(() => { const x = q + b; return [`(${x} − ${b})² + ${c} × 3`, q * q + c * 3, `Brackets: ${x} − ${b} = ${q}. Exponent: ${q}² = ${q * q}. × : ${c} × 3 = ${c * 3}. Add: ${q * q + c * 3}.`]; });
+        T.push(() => { const k = rand(2, 6); return [`${b * c * k} ÷ (${b} × ${c}) + ${q}²`, k + q * q, `Brackets: ${b} × ${c} = ${b * c}. ${b * c * k} ÷ ${b * c} = ${k}. ${q}² = ${q * q}. ${k} + ${q * q} = ${k + q * q}.`]; });
       }
       const [expr, ans, ex] = pick(T)();
       return num('Work it out:', ans, { big: `${expr} =`, hint: 'Brackets, then exponents (²), then × and ÷, then + and −.', explain: ex });

@@ -231,4 +231,5 @@ Time on task counts each question's time, capped at 90 s, so idle time is mostly
 
 ## 11. Changelog
 
+- **2026-12-12:** Order-of-operations questions keep squared numbers small (2² to 5²), matching the curriculum example 2 + 3² × 2.
 - **2026-12-12:** v1. Research doc; 79 skills across 4 stages; lessons, review, placement, fact warm-up, mixed challenge; XP, streaks, quests, stickers, themes; parent area; backup and restore; offline PWA; GitHub Pages.
