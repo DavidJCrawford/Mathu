@@ -1,4 +1,4 @@
-// Stage 4: High School Ready, a preview of Year 9 (NZC Phase 4) plus entry-test style mental maths.
+// Year 9 Head Start: a preview of Year 9 (NZC Phase 4) plus entry-test style mental maths.
 import { rand, pick, shuffle, fmt, r, gcd, simplify, name } from '../util.js';
 import { num, mc, frac, F, Fs, mixed, money, steps, deg } from './q.js';
 import * as V from '../visuals.js';

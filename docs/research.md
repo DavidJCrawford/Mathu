@@ -47,7 +47,7 @@ So from Year 7 on, everything assumes 12 × 12 facts are automatic. That include
 
 ## Checklist 0: Ready for the start of Year 6 (end of Year 5)
 
-Year 5 content from the official Phase 2 page (the 2025 statement, in force for 2026). Mathu's **Year 5** stage (Stage 0) covers these. It's there to fill gaps: the app only suggests a Year 5 skill when the placement check shows a gap in the Year 6 skill it leads into.
+Year 5 content from the official Phase 2 page (the 2025 statement, in force for 2026). Mathu's **Year 5** section covers these. It's there to fill gaps: the app only suggests a Year 5 skill when the placement check shows a gap in the Year 6 skill it leads into.
 
 **Number**
 - Read, write, order and round whole numbers to **1,000,000** (round to the nearest hundred thousand, ten thousand, thousand, hundred or ten). Count in 1,000s, 10,000s and 100,000s.
@@ -95,7 +95,7 @@ Year 5 content from the official Phase 2 page (the 2025 statement, in force for 
 
 ## Checklist 1: Ready for the start of Year 7 (end of Year 6)
 
-These are what a Year 7 teacher assumes on day one. They're also what the first Year 7 assessment will check. Mathu's **Year 7 Ready** stage and the placement check cover these.
+These are what a Year 7 teacher assumes on day one. They're also what the first Year 7 assessment will check. Mathu's **Year 6** section and the placement check cover these.
 
 **Number**
 - Read, write, order and round whole numbers into the millions (round 2,684,519 to the nearest 100,000).
@@ -237,7 +237,7 @@ This is the level that high-school entry tests and the later numeracy standard a
 
 ## Year 9 preview (what high school starts on)
 
-Mathu's **High School Ready** stage gives a taste of these, so Year 9 doesn't start cold:
+Mathu's **Year 9 Head Start** section gives a taste of these, so Year 9 doesn't start cold:
 
 - **Number:**
   - scientific notation.

@@ -1,4 +1,4 @@
-// Stage 0: Year 5, covering Year 5 content (NZC Phase 2, Year 5): the base that Year 6 builds on.
+// Year 5: covering Year 5 content (NZC Phase 2, Year 5): the base that Year 6 builds on.
 // Each skill names the Year 6 skill it leads into (feeds). If the placement check shows a gap in that
 // Year 6 skill, the app suggests the Year 5 skill first.
 import { rand, pick, shuffle, fmt, r, gcd, name } from '../util.js';

@@ -139,7 +139,7 @@ export function nextSkill() {
   const p = store.get();
   const weak = SKILLS.find((s) => isWeak(s.id));
   if (weak) return weak.id;
-  // Year 5 (Stage 0) is a refresher: only suggested when the Year 6 skill it leads into shows a gap.
+  // Year 5 is a refresher: only suggested when the Year 6 skill it leads into shows a gap.
   const gap = (s) => {
     if (!s.feeds) return true;
     const f = p.skills[s.feeds];

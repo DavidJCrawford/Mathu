@@ -39,17 +39,17 @@ Not goals:
 
 ## 4. Content model
 
-### 4.1 Stages (units)
+### 4.1 Year sections (units)
 
-| Stage | Title | Matches | Skills |
+| Section | Internal id | Matches | Skills |
 |---|---|---|---|
-| 0 | **Year 5** | NZC Phase 2, Year 5 (gap filler) | 23 |
-| 1 | **Year 7 Ready** | End-of-Year-6 content (NZC Phase 2, Year 6) | 21 |
-| 2 | **Year 7** | NZC Phase 3, Year 7 teaching sequence | 22 |
-| 3 | **Year 8** | NZC Phase 3, Year 8 teaching sequence | 21 |
-| 4 | **High School Ready** | Year 9 preview (NZC Phase 4) plus entry-test mental maths | 15 |
+| **Year 5** | `y5` | NZC Phase 2, Year 5 (gap filler) | 23 |
+| **Year 6** | `y7r` | End-of-Year-6 content (NZC Phase 2, Year 6) | 21 |
+| **Year 7** | `y7` | NZC Phase 3, Year 7 teaching sequence | 22 |
+| **Year 8** | `y8` | NZC Phase 3, Year 8 teaching sequence | 21 |
+| **Year 9 Head Start** | `y9` | Year 9 preview (NZC Phase 4) plus entry-test mental maths | 15 |
 
-Each stage is grouped by strand: Number, Algebra, Measurement, Geometry, Statistics, Probability.
+Sections are named after the year whose content they hold, with no stage numbers or blurbs. Year 9 is a "Head Start" because it is a preview, not the full Year 9 course. Each section is grouped by strand: Number, Algebra, Measurement, Geometry, Statistics, Probability.
 
 ### 4.2 Skills
 
@@ -171,7 +171,7 @@ Tone: always encouraging. Wrong answers get messages like "Close! Have a look at
    - greeting from Miku and a **Continue** button that picks the next skill: weak skills first, then the first unstarted one
    - daily goal ring and today's quests
    - placement banner, if not done yet
-   - the five stages (0–4), each with strand groups of skill cards: stars, "needs practice" badge, and a pulse on the next skill
+   - the five year sections (Year 5 to Year 9 Head Start), each with strand groups of skill cards: stars, "needs practice" badge, and a pulse on the next skill
    - a mixed challenge per stage
 3. **Lesson:**
    - quit button, progress bar, combo counter
@@ -239,6 +239,7 @@ Time on task counts each question's time, capped at 90 s, so idle time is mostly
 
 ## 11. Changelog
 
+- **2026-12-12:** Sections renamed to plain years: Year 5, Year 6 (was "Year 7 Ready"), Year 7, Year 8, Year 9 Head Start (was "High School Ready"). Stage labels and blurbs removed. Internal ids unchanged, so progress carries over.
 - **2026-12-12:** Year 5 added as **Stage 0** (23 skills, 102 in total). New **Characters** (12) and **Songs** (12 chiptune clips) reward categories, plus 21 more stickers and 5 more themes; the sticker tab became **Rewards**. Chromebook noted as a target device. Fixed: lessons came out short when several questions shared the same wording and differed only in the diagram; the lesson builder now compares the diagram and answer too.
 - **2026-12-12:** Order-of-operations questions keep squared numbers small (2² to 5²), matching the curriculum example 2 + 3² × 2.
 - **2026-12-12:** v1. Research doc; 79 skills across 4 stages; lessons, review, placement, fact warm-up, mixed challenge; XP, streaks, quests, stickers, themes; parent area; backup and restore; offline PWA; GitHub Pages.

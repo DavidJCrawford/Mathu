@@ -1,4 +1,4 @@
-// Stage 2: Year 7 (NZC Phase 3, Year 7 teaching sequence).
+// Year 7 (NZC Phase 3, Year 7 teaching sequence).
 import { rand, pick, shuffle, fmt, r, gcd, lcm, simplify, name } from '../util.js';
 import { num, mc, frac, F, Fs, mixed, money, steps, deg } from './q.js';
 import * as V from '../visuals.js';

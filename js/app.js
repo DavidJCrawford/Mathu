@@ -177,7 +177,7 @@ function renderLearn() {
     const prog = learn.unitProgress(u.id);
     const strands = [...new Set(SKILLS.filter((s) => s.unit === u.id).map((s) => s.strand))];
     return `<section class="unit u${ui + 1}">
-      <div class="unit-head"><div><div class="num">${h(u.stage)}</div><h2>${h(u.title)}</h2><div class="small" style="opacity:.9">${h(u.blurb)}</div></div>
+      <div class="unit-head"><h2>${h(u.title)}</h2>
       <div class="uprog">⭐ ${prog.stars}/${prog.max}</div></div>
       ${strands.map((st) => `<div class="strand">${h(st)}</div><div class="nodes">${SKILLS.filter((s) => s.unit === u.id && s.strand === st).map((s) => node(s, next)).join('')}</div>`).join('')}
       <div style="margin-top:14px"><button class="btn ghost wide" data-act="mixed" data-arg="${u.id}">🎲 Mixed challenge: ${h(u.title)}</button></div>
@@ -226,7 +226,7 @@ function renderPractice() {
   <div class="stack">
     ${opt('warmup', '⚡', 'Fact warm-up', 'Two minutes on times-table and division facts. It picks the facts you find hard and shows a quick strategy for each.')}
     ${opt('review', '🔁', 'Review', due.length ? `${due.length} skill${due.length > 1 ? 's' : ''} ready to review: ${due.slice(0, 4).map((s) => h(s.title)).join(', ')}${due.length > 4 ? '…' : ''}` : 'Mixed questions from skills you’ve learned, so they stick.')}
-    ${UNITS.map((u) => opt('mixed', '🎲', `Mixed: ${h(u.title)}`, h(u.blurb), u.id)).join('')}
+    ${UNITS.map((u) => opt('mixed', '🎲', `Mixed: ${h(u.title)}`, `${SKILLS.filter((s) => s.unit === u.id).length} skills, mixed together`, u.id)).join('')}
     ${opt('placement', '🎼', 'Placement check', 'Re-run the Year 6 check to update your starting points.')}
   </div>`;
 }
@@ -439,7 +439,7 @@ function renderParent() {
     return `<span class="chip ${c}">${Math.round(a * 100)}%</span>`;
   };
   const weak = SKILLS.filter((s) => learn.isWeak(s.id));
-  const tables = UNITS.map((u) => `<h3 style="margin:22px 0 8px">${h(u.stage)}: ${h(u.title)}</h3>
+  const tables = UNITS.map((u) => `<h3 style="margin:22px 0 8px">${h(u.title)}</h3>
     <table class="report"><tr><th>Skill</th><th>Strand</th><th>Stars</th><th>Recent accuracy</th><th>Answered</th><th>Last</th></tr>
     ${SKILLS.filter((s) => s.unit === u.id).map((s) => { const st = p.skills[s.id]; return `<tr><td>${s.icon} ${h(s.title)}<div class="small muted">${h(s.curriculum || '')}</div></td><td class="small">${h(s.strand)}</td><td>${'⭐'.repeat(st?.level || 0) || '–'}</td><td>${chip(s.id)}</td><td>${st?.attempts || 0}</td><td class="small">${st?.last || '–'}</td></tr>`; }).join('')}
     </table>`).join('');

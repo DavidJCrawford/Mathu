@@ -1,4 +1,4 @@
-// Stage 1: Year 7 Ready, covering end-of-Year-6 content (NZC Phase 2, Year 6).
+// Year 6: covering end-of-Year-6 content (NZC Phase 2, Year 6).
 import { rand, pick, shuffle, fmt, r, gcd, simplify, name, ordinal } from '../util.js';
 import { num, mc, frac, F, Fs, mixed, money, steps, deg } from './q.js';
 import * as V from '../visuals.js';
