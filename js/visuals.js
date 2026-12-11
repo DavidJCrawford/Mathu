@@ -193,3 +193,14 @@ export function polygon(n) {
   for (let i = 0; i < n; i++) { const a = 90 + (360 / n) * i; pts.push(`${150 + 100 * Math.cos(rad(a))},${130 - 100 * Math.sin(rad(a))}`); }
   return S(300, 250, `<polygon points="${pts.join(' ')}" ${STROKE} fill="var(--accent)" fill-opacity="0.12"/>`);
 }
+
+// A single angle between two rays, for naming angle types (acute, right, obtuse, straight, reflex).
+export function angleShape(a) {
+  const cx = 150, cy = 120, L = 110, base = a > 180 ? -10 : 0;
+  const ex = cx + L * Math.cos(rad(base + a)), ey = cy - L * Math.sin(rad(base + a));
+  const bx = cx + L * Math.cos(rad(base)), by = cy - L * Math.sin(rad(base));
+  const mark = a === 90
+    ? `<path d="M ${cx + 22} ${cy} L ${cx + 22} ${cy - 22} L ${cx} ${cy - 22}" stroke="${ACC2}" stroke-width="3" fill="none"/>`
+    : arc(cx, cy, 34, base, base + a, ACC2);
+  return S(300, 240, `${mark}<line x1="${cx}" y1="${cy}" x2="${bx}" y2="${by}" ${STROKE}/><line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" ${STROKE}/><circle cx="${cx}" cy="${cy}" r="4" fill="#2b3036"/>`);
+}

@@ -67,8 +67,9 @@ export function buildLesson(id, n = 8) {
     // Mostly current difficulty, a sprinkle one below to warm up.
     const d = qs.length < 2 ? Math.max(1, diff - 1) : diff;
     const q = skill.gen(d);
-    const key = q.prompt + (q.big || '');
-    if (seen.has(key)) continue;
+    const key = q.prompt + (q.big || '') + (q.visual || '') + q.answer;
+    // Small question pools may run out of new questions: then allow a repeat rather than a short lesson.
+    if (seen.has(key) && guard < n * 8) continue;
     seen.add(key);
     qs.push({ ...q, skill: id, diff: d });
   }
@@ -138,8 +139,14 @@ export function nextSkill() {
   const p = store.get();
   const weak = SKILLS.find((s) => isWeak(s.id));
   if (weak) return weak.id;
-  const fresh = SKILLS.find((s) => !(p.skills[s.id]?.level > 0));
+  // Year 5 (Stage 0) is a refresher: only suggested when the Year 6 skill it leads into shows a gap.
+  const gap = (s) => {
+    if (!s.feeds) return true;
+    const f = p.skills[s.feeds];
+    return p.placementDone && f && f.attempts > 0 && !(f.level > 0);
+  };
+  const fresh = SKILLS.find((s) => !(p.skills[s.id]?.level > 0) && gap(s));
   if (fresh) return fresh.id;
-  const low = SKILLS.find((s) => p.skills[s.id].level < 3);
+  const low = SKILLS.find((s) => !s.feeds && (p.skills[s.id]?.level || 0) < 3);
   return low ? low.id : SKILLS[0].id;
 }

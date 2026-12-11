@@ -19,7 +19,7 @@ function blank() {
     skills: {},            // skillId -> { level 0..3, attempts, correct, recent: [1,0,...], last, due }
     facts: {},             // 'a x b' -> { seen, wrong, ms }
     collection: [],        // collectible ids owned
-    equipped: { theme: 'teal' },
+    equipped: { theme: 'teal', char: 'miku', song: 'hello' },
     quests: { date: null, list: [] },
     placementDone: false,
     settings: { sound: true, music: false },
@@ -34,6 +34,7 @@ export function load() {
   try {
     const raw = localStorage.getItem(KEY);
     state = raw ? { ...blank(), ...JSON.parse(raw) } : null;
+    if (state) state.equipped = { ...blank().equipped, ...state.equipped };
   } catch { state = null; }
   return state;
 }

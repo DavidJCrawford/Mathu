@@ -1,5 +1,6 @@
 // Gamification: XP, levels, daily goal, streak, quests, collectibles.
 import * as store from './store.js';
+import { SKILLS, UNITS } from './skills.js';
 import { pick, shuffle } from './util.js';
 
 export const LEVEL_XP = (lvl) => 60 + lvl * 40; // XP needed to go from lvl to lvl+1
@@ -40,6 +41,27 @@ export const STICKERS = [
   { id: 'crown', e: '👑', name: 'Diva Crown', rarity: 'legendary' },
   { id: 'gem', e: '💎', name: 'Diamond Record', rarity: 'legendary' },
   { id: 'fireworks', e: '🎆', name: 'Grand Finale', rarity: 'legendary' },
+  { id: 'kiwi', e: '🥝', name: 'Kiwifruit', rarity: 'common' },
+  { id: 'fern', e: '🌿', name: 'Silver Fern', rarity: 'common' },
+  { id: 'rainbowheart', e: '💖', name: 'Sparkle Heart', rarity: 'common' },
+  { id: 'bubble', e: '🫧', name: 'Bubbles', rarity: 'common' },
+  { id: 'butterfly', e: '🦋', name: 'Butterfly', rarity: 'common' },
+  { id: 'clover', e: '🍀', name: 'Lucky Clover', rarity: 'common' },
+  { id: 'cat', e: '🐱', name: 'Studio Cat', rarity: 'common' },
+  { id: 'dice', e: '🎲', name: 'Probability Dice', rarity: 'common' },
+  { id: 'ruler', e: '📐', name: 'Set Square', rarity: 'common' },
+  { id: 'abacus', e: '🧮', name: 'Abacus', rarity: 'rare' },
+  { id: 'trumpet', e: '🎺', name: 'Trumpet', rarity: 'rare' },
+  { id: 'sax', e: '🎷', name: 'Saxophone', rarity: 'rare' },
+  { id: 'radio', e: '📻', name: 'Retro Radio', rarity: 'rare' },
+  { id: 'gamepad', e: '🎮', name: 'Chiptune Controller', rarity: 'rare' },
+  { id: 'telescope', e: '🔭', name: 'Telescope', rarity: 'rare' },
+  { id: 'penguin', e: '🐧', name: 'Little Blue Penguin', rarity: 'rare' },
+  { id: 'unicorn', e: '🦄', name: 'Unicorn', rarity: 'epic' },
+  { id: 'planet', e: '🪐', name: 'Ringed Planet', rarity: 'epic' },
+  { id: 'dolphin', e: '🐬', name: 'Dolphin Leap', rarity: 'epic' },
+  { id: 'aurora', e: '🌠', name: 'Shooting Star', rarity: 'epic' },
+  { id: 'phoenix', e: '🐦‍🔥', name: 'Phoenix', rarity: 'legendary' },
 ];
 export const PRICE = { common: 40, rare: 90, epic: 180, legendary: 400 };
 export const RARITY_COLOUR = { common: '#86cecb', rare: '#6aa6ff', epic: '#c77dff', legendary: '#ffbf3c' };
@@ -50,6 +72,11 @@ export const THEMES = [
   { id: 'midnight', name: 'Midnight Live', price: 250, accent: '#7b8cff', accent2: '#39c5bb' },
   { id: 'citrus', name: 'Citrus Pop', price: 250, accent: '#ffb627', accent2: '#e12885' },
   { id: 'snow', name: 'Snow Miku', price: 400, accent: '#8fd3ff', accent2: '#b38bff' },
+  { id: 'ocean', name: 'Ocean Breeze', price: 200, accent: '#2fa4d9', accent2: '#ff8f6b' },
+  { id: 'lavender', name: 'Lavender Dream', price: 200, accent: '#a78bfa', accent2: '#f472b6' },
+  { id: 'mint', name: 'Mint Choc Chip', price: 300, accent: '#3ccf9f', accent2: '#8d5b3c' },
+  { id: 'sunset', name: 'Sunset Stage', price: 350, accent: '#ff7a59', accent2: '#8b5cf6' },
+  { id: 'cherry', name: 'Cherry Pop', price: 450, accent: '#f43f5e', accent2: '#14b8a6' },
 ];
 
 export function rollSticker(bonus = 0) {
@@ -147,4 +174,42 @@ export function questEvent(kind, amount = 1) {
   }
   store.save();
   return done;
+}
+
+// ---------- Unlock rules shared by characters and songs ----------
+// { free } | { price } | { stars } | { streak } | { level } | { lessons } | { stage }
+export function stats() {
+  const p = store.get();
+  const stars = Object.values(p.skills).reduce((a, sk) => a + (sk.level || 0), 0);
+  const stage = UNITS.some((u) => SKILLS.filter((s) => s.unit === u.id).every((s) => (p.skills[s.id]?.level || 0) >= 1));
+  return { stars, streak: p.streak.best, level: levelInfo(p.xp).level, lessons: p.history.length, stage };
+}
+
+export function owned(kind, id) {
+  return store.get().collection.includes(`${kind}:${id}`);
+}
+
+// Returns { ok, label, progress 0..1, buy } describing whether an item can be taken.
+export function unlockState(item, st = stats()) {
+  const u = item.unlock || {};
+  if (u.free) return { ok: true, label: 'Free', progress: 1 };
+  if (u.price) return { ok: false, buy: u.price, label: `🎵 ${u.price}`, progress: Math.min(1, store.get().notes / u.price) };
+  const [key, need, text] = u.stars ? ['stars', u.stars, `Earn ${u.stars} ⭐`] : u.streak ? ['streak', u.streak, `${u.streak}-day streak`] : u.level ? ['level', u.level, `Reach level ${u.level}`] : u.lessons ? ['lessons', u.lessons, `Finish ${u.lessons} lessons`] : ['stage', 1, 'Finish a whole stage'];
+  const have = key === 'stage' ? (st.stage ? 1 : 0) : st[key];
+  return { ok: have >= need, label: text, progress: Math.min(1, have / need), have, need };
+}
+
+// Grant any milestone rewards that have just been earned. Returns the new items.
+export function claimMilestones(lists) {
+  const p = store.get();
+  const st = stats();
+  const fresh = [];
+  for (const [kind, items] of lists) {
+    for (const it of items) {
+      if (it.unlock?.price || owned(kind, it.id)) continue;
+      if (unlockState(it, st).ok) { p.collection.push(`${kind}:${it.id}`); fresh.push({ kind, item: it }); }
+    }
+  }
+  if (fresh.length) store.save();
+  return fresh;
 }

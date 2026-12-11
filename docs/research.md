@@ -1,6 +1,6 @@
-# NZ maths: where she should be at the start of Year 7, Year 8 and Year 9
+# NZ maths: where she should be at the start of Years 6, 7, 8 and 9
 
-Research for Mathu, December 2026. The goal: know what the New Zealand Curriculum expects at the start of each year, so the app can close gaps before school assesses her.
+Research for Mathu, December 2026. The goal: know what the New Zealand Curriculum expects at the start of each year, so the app can close gaps before school assesses her. Year 5 was added in December 2026 as a gap-filling stage.
 
 ## The curriculum she'll be taught under
 
@@ -42,6 +42,54 @@ So from Year 7 on, everything assumes 12 × 12 facts are automatic. That include
   - Many schools use the **UC entrance tests** (35-minute maths paper, multiple choice or short answer) or **PAT Maths**.
   - All of these mostly test **secure Year 7–8 number skills, early algebra and problem solving under time pressure**.
 - **After Year 9:** NCEA Level 1 ends in 2028. She reaches Year 11 in 2031, so she'll most likely sit the new **Foundational Award** for numeracy ("benchmarked at Year 11"), not today's numeracy co-requisite. Today's co-requisite is pitched at "full control of Phase 3 (Year 8), beginning Phase 4 (Year 9)", with everyday problems, a calculator and on-screen questions. The target is the same either way: **be rock-solid on Year 8 maths**.
+
+---
+
+## Checklist 0: Ready for the start of Year 6 (end of Year 5)
+
+Year 5 content from the official Phase 2 page (the 2025 statement, in force for 2026). Mathu's **Year 5** stage (Stage 0) covers these. It's there to fill gaps: the app only suggests a Year 5 skill when the placement check shows a gap in the Year 6 skill it leads into.
+
+**Number**
+- Read, write, order and round whole numbers to **1,000,000** (round to the nearest hundred thousand, ten thousand, thousand, hundred or ten). Count in 1,000s, 10,000s and 100,000s.
+- **Negative numbers, first look:** count back through 0; −7 is smaller than −2; temperature drops below zero. (Year 6 adds counting forwards and backwards across 0 in steps.)
+- Add and subtract large whole numbers (46,738 + 28,595; 70,004 − 36,817).
+- **All ×/÷ facts, 2s to 12s** (Year 5 adds the 11s and 12s). Count in 11s and 12s.
+- Multiply 3–4 digit numbers by 1 digit (2,348 × 6) and **2 digits by 2 digits** (34 × 27). Mental strategies with factor pairs (16 × 25 = 4 × 4 × 25).
+- Divide up to 4-digit numbers by 1 digit **with remainders** (278 ÷ 4 = 69 r 2), and decide what the remainder means (round up for cars, round down for full boxes, or a fraction for shared pizza).
+- **Factors and factor pairs** for products up to 10 × 10; multiples.
+- **Decimals to hundredths:** read, compare and order (0.2 > 0.15, a common trap); × and ÷ by 10 and 100; round to the nearest whole number.
+- Add and subtract decimals to two places (32.55 − 21.21).
+- Recall 1/2 = 0.5, 1/4 = 0.25, 3/4 = 0.75 and 10%, 25%, 50% as fractions and decimals.
+- **Fractions:** families of equivalent fractions; compare and add/subtract when one denominator is a multiple of the other (2/3 + 1/9); mixed numbers ↔ improper fractions.
+- Find a non-unit fraction of a number (2/3 of 24), find the whole from a part (8 is 2/5 of what?), 10%, 25% and 50% of a number, and the whole from 25% or 50%.
+- **Money:** totals; change from the next $10; round to the nearest dollar.
+
+**Algebra**
+- Use =, < and > between *expressions*, often without working them out (2,456 × 2 ☐ 1,228 × 4).
+- Complete open number sentences with big numbers (999,999 − ☐ = 899,999).
+- Growing and shrinking patterns with a constant step, including decimal steps (3, 4.5, 6, 7.5…).
+
+**Measurement**
+- Know mm, cm, m and km and convert **m ↔ cm** (mass and capacity conversions come in Year 6). Mixed and decimal units (1 m 23 cm = 1.23 m).
+- Estimate with benchmarks. (My earlier Year 6 notes put this in Year 6; the official table has it in Year 5.)
+- **Perimeter** of polygons; area of rectangles; the same area can have different perimeters; volume by counting layers of cubes.
+- **Angle types:** acute, right, obtuse, straight, reflex. Measure angles to 180° with a protractor.
+- Durations using **am/pm and 24-hour time**.
+
+**Geometry**
+- Parallel and perpendicular lines.
+- **Prisms**: faces, edges and vertices; match 3D shapes to their nets.
+- Name a single transformation: translation (slide), reflection (flip), rotation (turn). Grid maps with compass points.
+
+**Statistics**
+- Read values from tables and bar graphs, including grouped frequency tables and clustered bar graphs.
+- Bivariate (paired) categorical data. Categorical vs numerical data.
+
+**Probability (first appears in Year 5)**
+- Likelihood words: impossible, unlikely, even chance, likely, certain.
+- Place events on a 0–1 line: 0 impossible, 0.5 even chance, 1 certain. (Calculating probabilities is Year 6.)
+
+**Where Year 5 stops and Year 6 starts** (so the stages don't overlap): Year 6 adds order of operations, square and cube numbers, decimals to thousandths and × ÷ by 1,000, fifths and simplifying, 1%, 20% and 75%, ≤ and ≥, the coordinate plane, mass and capacity conversions, triangle area, angles to 360° and angle facts, mean and range, and calculating probabilities.
 
 ---
 
@@ -146,7 +194,7 @@ This is the level that high-school entry tests and the later numeracy standard a
 - **Cube roots**. √ and ∛. Estimate roots (√50 is between 7 and 8).
 - **Prime factorisation** with exponents (360 = 2³ × 3² × 5).
 - Negative decimals. Integer +/− including subtracting negatives (−7 − (−3)). Order of operations with integers.
-- Benchmark estimation (14.7 × 5 is between 70 and 75). Round to 3 dp. Division by 2-digit divisors (327 ÷ 15 = 21.8).
+- Estimation with benchmarks (14.7 × 5 is between 70 and 75). The official table places benchmark estimation in Year 5; Year 6 keeps it up. Round to 3 dp. Division by 2-digit divisors (327 ÷ 15 = 21.8).
 - Fractions and decimals:
   - **fraction × fraction** (⅔ × 9/10).
   - whole × mixed number (6 × 2¾).

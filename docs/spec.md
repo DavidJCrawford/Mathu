@@ -1,12 +1,12 @@
 # Mathu spec
 
-A maths practice web app for one Year 6 student in Hamilton who starts Year 7 at Fairfield Intermediate in 2027. The aim is to be well prepared for the start of **Year 7**, **Year 8** and **Year 9** (high school). The content follows the NZ Curriculum (see [research.md](research.md)).
+A maths practice web app for one Year 6 student in Hamilton who starts Year 7 at Fairfield Intermediate in 2027. It covers **Years 5 to 9**: Year 5 to fill any gaps, then preparation for the start of **Year 7**, **Year 8** and **Year 9** (high school). The content follows the NZ Curriculum (see [research.md](research.md)).
 
 Status key: ✅ built · 🟡 partly built · ⬜ not yet
 
 ## 1. Goals
 
-1. **Close Year 6 gaps** before Year 7 starts (Feb 2027). ✅
+1. **Close Year 5 and Year 6 gaps** before Year 7 starts (Feb 2027). ✅
 2. **Keep pace with the Year 7 and Year 8 programmes**, so she's ahead of each twice-yearly school assessment (SMART or PAT). ✅
 3. **Arrive at high school (2029) solid on Year 8 maths**, with a first look at Year 9. That's what entry and placement tests and the later numeracy standard check. ✅
 4. **Make her want to come back**: short, fun sessions, streaks, collectibles and Hatsune Miku styling. ✅
@@ -20,8 +20,8 @@ Not goals:
 
 ## 2. Users
 
-- **Student (main user):** about 11, on an **iPad** in Safari or as a home-screen app. Likes Hatsune Miku. Needs encouragement after mistakes, and short sessions.
-- **Parent:** wants to see what she's practising, where she's struggling, and whether she's using it. Uses the PIN-protected Parent area on the same iPad.
+- **Student (main user):** about 11, on an **iPad** now and a **school Chromebook** from 2027, in the browser or as an installed app. Likes Hatsune Miku. Needs encouragement after mistakes, and short sessions.
+- **Parent:** wants to see what she's practising, where she's struggling, and whether she's using it. Uses the PIN-protected Parent area on the same device.
 
 ## 3. Platform and technical decisions
 
@@ -29,12 +29,12 @@ Not goals:
 |---|---|---|
 | Hosting | GitHub Pages from `main` in `DavidJCrawford/Mathu` | Free, static, no server |
 | Stack | Plain HTML/CSS/ES modules, no build step | Nothing to maintain; edit and push |
-| Target device | iPad, portrait and landscape, 768–1366 px wide | Her device |
+| Target device | iPad (portrait and landscape) and Chromebook or laptop, 768–1366 px wide | Her devices. Tested on a MacBook too. Progress is per device and browser; move it with a backup file |
 | Input | **On-screen keypad** (0–9 . − / ⌫ C), plus a hardware keyboard if attached | The iOS keyboard covers half the screen and offers letters. Keys are never dimmed, so the keypad never hints at the answer's sign or form |
 | Storage | `localStorage` key `mathu.profile.v1`, auto-saved after every answer | Works offline. No account |
 | Backup | **Save backup** exports a JSON file through the iOS share sheet ("Save to Files"). **Restore** imports it | Safari can clear website data. Home-screen apps keep separate storage from Safari |
 | Offline | Service worker (network first, cache fallback) and a web app manifest | Works without Wi-Fi once loaded; installable via "Add to Home Screen" |
-| Sound | Web Audio synth chimes, made in code. Mute in settings | No audio files or licensing |
+| Sound | Web Audio synth chimes and chiptune songs, all made in code. Mute in settings | No audio files or licensing |
 | Art | Attached Hatsune Miku image, credited to Crypton Future Media under the Piapro Character License (non-commercial fan use) | She likes Miku. Credit line on the welcome and profile screens |
 
 ## 4. Content model
@@ -43,6 +43,7 @@ Not goals:
 
 | Stage | Title | Matches | Skills |
 |---|---|---|---|
+| 0 | **Year 5** | NZC Phase 2, Year 5 (gap filler) | 23 |
 | 1 | **Year 7 Ready** | End-of-Year-6 content (NZC Phase 2, Year 6) | 21 |
 | 2 | **Year 7** | NZC Phase 3, Year 7 teaching sequence | 22 |
 | 3 | **Year 8** | NZC Phase 3, Year 8 teaching sequence | 21 |
@@ -56,6 +57,7 @@ A **skill** is one focused topic, such as "Adding any fractions" or "Polygon ang
 - `id`, `unit`, `strand`, `icon`, `title`
 - `curriculum`: the curriculum statement it covers, shown in the parent report
 - `placement`: whether it's in the placement check
+- `feeds` (Year 5 only): the Year 6 skill it leads into
 - `gen(difficulty)`: a function that makes a fresh random question at difficulty 1–3.
 
 Questions are **generated**, not stored. She never runs out of practice, and she can't memorise answers.
@@ -126,6 +128,7 @@ The diagrams are SVG, drawn in `js/visuals.js`:
 - On first run: 2 questions from each of 11 core Year 6 skills (22 questions).
 - Both right: the skill starts at ★★. One right: ★. Neither: unstarted.
 - It can be re-run any time from Practise or the Parent area.
+- It doesn't test Year 5. Instead, if a Year 6 skill comes back with no stars, the **Continue** button suggests the Year 5 skill that leads into it first. Year 5 skills are otherwise open but never pushed.
 
 ### 5.5 Fact warm-up (times tables without rote)
 
@@ -152,9 +155,12 @@ The diagrams are SVG, drawn in `js/visuals.js`:
 | **Music notes** 🎵 | Currency: +1 per correct answer, +5 per lesson, +20 for the daily goal, +15 per quest |
 | **Daily quests** | 3 a day from: finish N lessons, N right answers, a perfect lesson, a 5-answer combo, Fact warm-up, Review, earn N XP |
 | **Combo** | Counter after 2 right in a row; chime at every 5 |
-| **Stickers** | 27 original music and stage stickers in 4 rarities (common, rare, epic, legendary). One is guaranteed for a star level-up or a perfect lesson, 40% chance otherwise if she got at least half right. Locked ones can be bought with notes (40 / 90 / 180 / 400) |
-| **Stage themes** | 5 colour themes (Classic Teal free; Sakura, Midnight Live, Citrus Pop, Snow Miku bought with notes) |
-| **Celebrations** | Confetti of music notes, a bouncing Miku on the results screen, sticker spin-in |
+| **Stickers** | 48 original music and stage stickers in 4 rarities (common, rare, epic, legendary). One is guaranteed for a star level-up or a perfect lesson, 40% chance otherwise if she got at least half right. Locked ones can be bought with notes (40 / 90 / 180 / 400) |
+| **Stage themes** | 10 colour themes (Classic Teal free; Sakura, Midnight Live, Citrus Pop, Snow Miku, Ocean Breeze, Lavender Dream, Mint Choc Chip, Sunset Stage, Cherry Pop bought with notes) |
+| **Characters** | 12 stage partners. Miku (the supplied art) is free; 11 original chibi characters are drawn in SVG. Each unlocks by a milestone (stars, streak, level, lessons finished, finishing a whole stage) or with notes. The chosen partner appears beside every question and on the results screen |
+| **Songs** | 12 original chiptune clips (6–17 s), composed for Mathu and played by a small Web Audio sequencer (square lead, triangle bass, noise drums). Unlocked the same way as characters. The chosen **victory song** plays at the end of each lesson when sound is on |
+| **Unlock rules** | A milestone reward is granted automatically when earned (checked after each lesson and on opening Rewards) and announced on the results screen. Locked items show the target and a progress bar |
+| **Celebrations** | Confetti of music notes, the bouncing stage partner on the results screen, the victory song, sticker spin-in |
 
 Tone: always encouraging. Wrong answers get messages like "Close! Have a look at why." There are no lives or hearts, and no penalty for mistakes beyond not earning the star.
 
@@ -165,17 +171,17 @@ Tone: always encouraging. Wrong answers get messages like "Close! Have a look at
    - greeting from Miku and a **Continue** button that picks the next skill: weak skills first, then the first unstarted one
    - daily goal ring and today's quests
    - placement banner, if not done yet
-   - the four stages, each with strand groups of skill cards: stars, "needs practice" badge, and a pulse on the next skill
+   - the five stages (0–4), each with strand groups of skill cards: stars, "needs practice" badge, and a pulse on the next skill
    - a mixed challenge per stage
 3. **Lesson:**
    - quit button, progress bar, combo counter
-   - Miku avatar with the question
+   - stage partner avatar with the question
    - diagram, keypad or choice buttons, Hint, Check
    - feedback bar (green or pink) with the explanation and Continue.
    - In landscape, the question sits on the left and the answer on the right.
-4. **Results:** score, XP, notes, daily goal and streak, level-up, completed quests, new sticker, Try again (if under 80%).
+4. **Results:** score, XP, notes, daily goal and streak, level-up, completed quests, new characters or songs, new sticker, Try again (if under 80%).
 5. **Practise:** Fact warm-up, Review (with count of skills due), mixed challenge per stage, placement check.
-6. **Stickers:** sticker book grid (locked ones show as silhouettes with a price) and the theme shop.
+6. **Rewards:** four tabs. **Stickers** (book grid; locked ones show ??? and a price), **Characters** (locked ones blurred, with the unlock target), **Songs** (▶ to preview, choose the victory song) and **Themes**.
 7. **Me:**
    - level and XP progress; streak, right answers and accuracy
    - settings: sound, daily goal, streak freezes
@@ -190,7 +196,7 @@ Tone: always encouraging. Wrong answers get messages like "Close! Have a look at
    - every skill by stage with stars, recent accuracy, attempts and last practised, plus the curriculum line
    - change PIN, re-run placement, reset all progress
 
-## 8. Data stored on the iPad
+## 8. Data stored on the device
 
 `localStorage['mathu.profile.v1']` holds:
 
@@ -201,7 +207,7 @@ Tone: always encouraging. Wrong answers get messages like "Close! Have a look at
   days: { 'YYYY-MM-DD': { xp, seconds, correct, answered } },
   skills: { [id]: { level, attempts, correct, recent: [0|1…20], last, due, reviews } },
   facts: { 'axb': { seen, wrong, ms } },
-  collection: [stickerId | 'theme:id'], equipped: { theme },
+  collection: [stickerId | 'theme:id' | 'char:id' | 'song:id'], equipped: { theme, char, song },
   quests: { date, list: [{ kind, text, target, progress, done, reward }] },
   placementDone, settings: { sound }, parent: { pin }, history: [last 100 lessons]
 }
@@ -211,12 +217,13 @@ Time on task counts each question's time, capped at 90 s, so idle time is mostly
 
 ## 9. Quality checks
 
-- `npm test` (`node tests/generators.test.js`) makes **400 questions per skill per difficulty** (about 95 000) and checks each one:
+- `npm test` (`node tests/generators.test.js`) makes **400 questions per skill per difficulty** (about 122 000) and checks each one:
   - no `undefined`, `NaN` or `Infinity` in the text
   - numeric answers are finite and accepted when typed back
   - fraction checkers accept their own canonical answer
   - multiple-choice answers are among the choices, with no duplicates
   - every typed question has a hint.
+- It also builds 20 lessons per skill and checks each has all 8 questions.
 - Manual pass on iPad-sized viewports (portrait 820 × 1180, landscape 1180 × 820).
 
 ## 10. Roadmap / ideas
@@ -227,9 +234,11 @@ Time on task counts each question's time, capped at 90 s, so idle time is mostly
 - ⬜ Drag-to-order questions (ordering fractions, decimals, integers).
 - ⬜ Draw-on-the-question scratchpad (Apple Pencil) for working.
 - ⬜ Weekly summary on the Parent page that can be exported as an image.
-- ⬜ More stickers and themes as she levels up, e.g. seasonal sets.
+- 🟡 More stickers and themes: 21 stickers and 5 themes added in Dec 2026. Seasonal sets still to do.
+- ⬜ Song player that loops a chosen track as background music while practising (off by default).
 
 ## 11. Changelog
 
+- **2026-12-12:** Year 5 added as **Stage 0** (23 skills, 102 in total). New **Characters** (12) and **Songs** (12 chiptune clips) reward categories, plus 21 more stickers and 5 more themes; the sticker tab became **Rewards**. Chromebook noted as a target device. Fixed: lessons came out short when several questions shared the same wording and differed only in the diagram; the lesson builder now compares the diagram and answer too.
 - **2026-12-12:** Order-of-operations questions keep squared numbers small (2² to 5²), matching the curriculum example 2 + 3² × 2.
 - **2026-12-12:** v1. Research doc; 79 skills across 4 stages; lessons, review, placement, fact warm-up, mixed challenge; XP, streaks, quests, stickers, themes; parent area; backup and restore; offline PWA; GitHub Pages.

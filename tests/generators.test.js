@@ -37,6 +37,13 @@ for (const s of SKILLS) {
     }
   }
 }
+// Every skill must build a full 8-question lesson.
+globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
+const store = await import('../js/store.js');
+const { buildLesson } = await import('../js/learn.js');
+store.create('test');
+for (const s of SKILLS) for (let i = 0; i < 20; i++) { const n = buildLesson(s.id).length; if (n !== 8) { fail(s.id, 0, `lesson has ${n} questions`); break; } }
+
 const per = Object.fromEntries(UNITS.map((u) => [u.title, SKILLS.filter((s) => s.unit === u.id).length]));
 console.log(`${SKILLS.length} skills`, per);
 console.log(`${total} questions generated, ${failures} failures`);

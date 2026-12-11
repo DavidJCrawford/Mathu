@@ -1,23 +1,23 @@
 # Mathu 🎵
 
-A maths practice web app for NZ Years 7–9, built for an iPad, with a Hatsune Miku look.
+A maths practice web app for NZ Years 5–9, built for an iPad or Chromebook, with a Hatsune Miku look.
 
 **Play:** https://davidjcrawford.github.io/Mathu/
 
-- **4 stages, 79 skills:** Year 7 Ready (end of Year 6), Year 7, Year 8 and High School Ready (Year 9 preview). They follow the refreshed NZ Curriculum (Te Mātaiaho, Mathematics and statistics).
+- **5 stages, 102 skills:** Year 5 (gap filler), Year 7 Ready (end of Year 6), Year 7, Year 8 and High School Ready (Year 9 preview). They follow the refreshed NZ Curriculum (Te Mātaiaho, Mathematics and statistics).
 - **Fresh questions every time:** questions are generated, not stored. Every question has a hint and a worked explanation.
-- **Duolingo-style motivation:** XP, a daily goal, streaks with freezes, daily quests, a sticker book and colour themes.
+- **Duolingo-style motivation:** XP, a daily goal, streaks with freezes, daily quests, and Rewards: 48 stickers, 12 characters, 12 original chiptune songs and 10 colour themes.
 - **Learning features:**
   - placement check
   - spaced review
   - a Fact warm-up that teaches times-table *strategies* instead of rote
   - mixed challenges
 - **Parent area** (PIN): time spent, accuracy, skills that need attention, a times-table heat-map, and every skill against the curriculum.
-- **Saved on the iPad:** progress saves automatically on the device (no account). "Save backup" exports a file to the Files app.
+- **Saved on the device:** progress saves automatically in the browser (no account). "Save backup" exports a file to the Files app.
 
 ## Docs
 
-- [docs/research.md](docs/research.md): what NZ students should know at the start of Years 7, 8 and 9, with sources.
+- [docs/research.md](docs/research.md): what NZ students should know at the start of Years 6, 7, 8 and 9, with sources.
 - [docs/spec.md](docs/spec.md): the app spec, kept up to date as the app changes.
 
 ## Running it
@@ -28,7 +28,7 @@ It's a static site with no build step. Serve the folder and open it:
 python3 -m http.server 8765
 ```
 
-Run the generator tests (about 95 000 questions):
+Run the generator tests (about 122 000 questions):
 
 ```bash
 npm test
@@ -36,8 +36,10 @@ npm test
 
 To see a sample question from every skill, open `tests/gallery.html` (add `?visual=1` to see only questions with diagrams).
 
+**On a Chromebook or laptop:** open the site in Chrome. To install it, use the install icon in the address bar (or ⋮ → Cast, save and share → Install page as app).
+
 **On the iPad:** open the site in Safari, then Share → Add to Home Screen. It then works offline like an app. The home-screen app keeps its own storage, separate from Safari, so pick one and stick with it, or move progress with a backup file.
 
 ## Credits
 
-Hatsune Miku art © Crypton Future Media, INC. ([piapro.net](https://piapro.net)). Used as non-commercial fan content under the Piapro Character License. Mathu is a personal learning project and is not affiliated with Crypton.
+Hatsune Miku art © Crypton Future Media, INC. ([piapro.net](https://piapro.net)). Used as non-commercial fan content under the Piapro Character License. The other characters and all songs are original to Mathu. Mathu is a personal learning project and is not affiliated with Crypton.
