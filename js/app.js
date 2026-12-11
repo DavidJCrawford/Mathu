@@ -1,0 +1,662 @@
+// Mathu — app shell, screens and lesson runner.
+import * as store from './store.js';
+import * as game from './game.js';
+import * as learn from './learn.js';
+import { sfx, unlock, setEnabled } from './sound.js';
+import { SKILLS, UNITS, skillById } from './skills.js';
+import { genFact, recordFact, factScore } from './facts.js';
+import { parseAnswer, near, pick, fmt } from './util.js';
+
+const $app = document.getElementById('app');
+const MIKU = 'assets/miku.jpg';
+let tab = 'learn';
+let lesson = null;   // active lesson state
+let parentUnlocked = false;
+
+const PRAISE = ['Amazing!', 'Nailed it!', 'Perfect pitch!', 'Encore!', 'Brilliant!', 'Yes! Spot on!', 'Ka pai!', 'Sweet as!', 'Superstar!'];
+const ENCOURAGE = ['Not quite. You’ve got this!', 'Close! Have a look at why.', 'Nearly. Mistakes help us learn.', 'Not this time. Check the working.'];
+const CHEER = [
+  'Ready to make some maths music?',
+  'Let’s hit some high notes today!',
+  'Every question makes your brain stronger!',
+  'Small steps every day. That’s the secret!',
+  'Mistakes are just practice notes!',
+];
+
+// ---------- helpers ----------
+const h = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function applyTheme() {
+  const p = store.get();
+  const t = game.THEMES.find((x) => x.id === p?.equipped?.theme) || game.THEMES[0];
+  document.documentElement.style.setProperty('--accent', t.accent);
+  document.documentElement.style.setProperty('--accent2', t.accent2);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', t.accent);
+}
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2200);
+}
+function confetti(n = 40) {
+  const box = document.createElement('div');
+  box.className = 'confetti';
+  const bits = ['🎵', '🎶', '✨', '💙', '⭐', '🩵', '🌸'];
+  for (let i = 0; i < n; i++) {
+    const it = document.createElement('i');
+    it.textContent = pick(bits);
+    it.style.left = Math.random() * 100 + 'vw';
+    it.style.animationDuration = 1.6 + Math.random() * 1.8 + 's';
+    it.style.animationDelay = Math.random() * 0.6 + 's';
+    box.appendChild(it);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 4200);
+}
+function modal(html, onMount) {
+  const back = document.createElement('div');
+  back.className = 'modal-back';
+  back.innerHTML = `<div class="modal">${html}</div>`;
+  document.body.appendChild(back);
+  const close = () => back.remove();
+  back.addEventListener('click', (e) => { if (e.target === back) close(); });
+  onMount?.(back, close);
+  return close;
+}
+
+// ---------- top + tab bar ----------
+function topbar() {
+  const p = store.get();
+  const lv = game.levelInfo(p.xp);
+  const streakOn = p.streak.last === store.today();
+  return `<div class="topbar">
+    <div class="brand"><img class="logo" src="${MIKU}" alt=""><span>Math<b>u</b></span></div>
+    <div class="grow"></div>
+    <span class="pill streak ${streakOn ? 'on' : ''}" title="Day streak">🔥 ${p.streak.count}</span>
+    <span class="pill notes" title="Music notes">🎵 ${p.notes}</span>
+    <span class="pill" title="Level">⭐ Lv ${lv.level}</span>
+  </div>`;
+}
+function tabbar() {
+  const t = (id, ic, label) => `<button data-tab="${id}" class="${tab === id ? 'on' : ''}"><span class="ic">${ic}</span>${label}</button>`;
+  return `<nav class="tabbar">${t('learn', '🎤', 'Learn')}${t('practice', '🎧', 'Practise')}${t('collection', '🎀', 'Stickers')}${t('profile', '🩵', 'Me')}</nav>`;
+}
+
+function render() {
+  if (lesson) return renderLesson();
+  const p = store.get();
+  if (!p) return renderWelcome();
+  applyTheme();
+  const body = { learn: renderLearn, practice: renderPractice, collection: renderCollection, profile: renderProfile, parent: renderParent }[tab]();
+  $app.innerHTML = `<main class="screen">${topbar()}${body}</main>${tabbar()}`;
+  $app.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { sfx.tap(); tab = b.dataset.tab; parentUnlocked = false; render(); window.scrollTo(0, 0); });
+  bind();
+}
+
+// Generic data-act click binding for the current screen.
+const ACTIONS = {};
+function bind() {
+  $app.querySelectorAll('[data-act]').forEach((el) => {
+    el.onclick = (e) => { unlock(); const fn = ACTIONS[el.dataset.act]; if (fn) fn(el.dataset.arg, e, el); };
+  });
+}
+
+// ---------- Welcome / onboarding ----------
+let onboardGoal = 50;
+function renderWelcome() {
+  applyTheme();
+  $app.innerHTML = `<main class="screen full" style="max-width:640px">
+    <div class="center stack" style="margin-top:4vh">
+      <img class="result-miku" src="${MIKU}" alt="Miku">
+      <h1>Kia ora! Welcome to Math<span style="color:var(--accent)">u</span></h1>
+      <p class="muted" style="font-size:20px">Practise maths for Year 7, Year 8 and high school.<br>Earn music notes, keep a streak and collect stickers.</p>
+      <div class="card stack" style="text-align:left">
+        <h3>What should I call you?</h3>
+        <input id="nm" class="field" maxlength="20" placeholder="Your name" autocomplete="off">
+        <h3>Daily goal</h3>
+        <div class="seg" id="goal">
+          ${[[30, 'Chill · 30 XP'], [50, 'Regular · 50 XP'], [80, 'Serious · 80 XP'], [120, 'Intense · 120 XP']].map(([v, l]) => `<button data-v="${v}" class="${v === onboardGoal ? 'on' : ''}">${l}</button>`).join('')}
+        </div>
+        <p class="muted small">About 10 XP per correct answer. 50 XP is about 10 minutes a day.</p>
+      </div>
+      <button class="btn wide" id="go">Let’s go! 🎵</button>
+      <button class="btn ghost wide" id="restore">I have a backup file</button>
+      <input type="file" id="file" accept="application/json,.json" class="hidden">
+    </div>
+    ${credit()}
+  </main>`;
+  const nm = document.getElementById('nm');
+  document.querySelectorAll('#goal button').forEach((b) => b.onclick = () => { onboardGoal = +b.dataset.v; document.querySelectorAll('#goal button').forEach((x) => x.classList.toggle('on', x === b)); });
+  document.getElementById('go').onclick = () => {
+    unlock();
+    const name = nm.value.trim();
+    if (!name) { nm.focus(); toast('Type your name first'); return; }
+    const p = store.create(name);
+    p.dailyGoal = onboardGoal;
+    store.save();
+    sfx.complete();
+    askPlacement(true);
+  };
+  document.getElementById('restore').onclick = () => document.getElementById('file').click();
+  document.getElementById('file').onchange = (e) => restoreFrom(e.target.files[0]);
+}
+
+function restoreFrom(file) {
+  if (!file) return;
+  store.importBackup(file).then(() => { toast('Backup restored!'); sfx.unlock(); tab = 'learn'; render(); })
+    .catch((err) => toast(err.message || 'Could not read that file'));
+}
+
+function askPlacement(first) {
+  modal(`<div class="center stack">
+    <div style="font-size:60px">🎼</div>
+    <h2>${first ? 'Quick sound check?' : 'Placement check'}</h2>
+    <p class="muted">${learn.buildPlacement().length} questions on Year 6 maths. Don’t worry if some are tricky. This finds where to start, so you skip what you already know.</p>
+    <button class="btn wide" data-m="go">Start the check</button>
+    <button class="btn ghost wide" data-m="skip">${first ? 'Skip, start from the beginning' : 'Not now'}</button>
+  </div>`, (el, close) => {
+    el.querySelector('[data-m=go]').onclick = () => { close(); startLesson('placement'); };
+    el.querySelector('[data-m=skip]').onclick = () => { close(); if (first) { store.get().placementDone = true; store.save(); } render(); };
+  });
+  render();
+}
+
+// ---------- Learn (home) ----------
+function renderLearn() {
+  const p = store.get();
+  const q = game.quests();
+  const d = store.dayRecord();
+  const pct = Math.min(100, Math.round((d.xp / p.dailyGoal) * 100));
+  const next = learn.nextSkill();
+  const msg = d.xp >= p.dailyGoal ? `Daily goal done! You’re on a ${p.streak.count}-day streak 🔥` : pick(CHEER);
+
+  const units = UNITS.map((u, ui) => {
+    const prog = learn.unitProgress(u.id);
+    const strands = [...new Set(SKILLS.filter((s) => s.unit === u.id).map((s) => s.strand))];
+    return `<section class="unit u${ui + 1}">
+      <div class="unit-head"><div><div class="num">${h(u.stage)}</div><h2>${h(u.title)}</h2><div class="small" style="opacity:.9">${h(u.blurb)}</div></div>
+      <div class="uprog">⭐ ${prog.stars}/${prog.max}</div></div>
+      ${strands.map((st) => `<div class="strand">${h(st)}</div><div class="nodes">${SKILLS.filter((s) => s.unit === u.id && s.strand === st).map((s) => node(s, next)).join('')}</div>`).join('')}
+      <div style="margin-top:14px"><button class="btn ghost wide" data-act="mixed" data-arg="${u.id}">🎲 Mixed challenge: ${h(u.title)}</button></div>
+    </section>`;
+  }).join('');
+
+  return `<div class="hero">
+    <div class="card greet"><img class="miku" src="${MIKU}" alt="">
+      <div class="stack" style="flex:1"><h2>Hi ${h(p.name)}!</h2><div class="bubble">${h(msg)}</div>
+      <div><button class="btn" data-act="skill" data-arg="${next}">▶ Continue: ${h(skillById(next).title)}</button></div></div>
+    </div>
+    <div class="card">
+      <div class="row"><div class="ring" style="--p:${pct}"><span>${d.xp}/${p.dailyGoal}<br>XP</span></div>
+      <div class="grow"><h3>Today’s quests</h3>
+      ${q.list.map((it) => `<div class="quest"><span style="font-size:22px">${it.done ? '✅' : '🎯'}</span><div class="grow"><div class="small" style="font-weight:700">${h(it.text)}</div><div class="bar gold" style="margin-top:6px"><i style="width:${(it.progress / it.target) * 100}%"></i></div></div><span class="small muted">+${it.reward}🎵</span></div>`).join('')}
+      </div></div>
+    </div>
+  </div>
+  ${!p.placementDone ? `<div class="card row" style="margin-bottom:20px"><span style="font-size:36px">🎼</span><div class="grow"><h3>Take the placement check</h3><div class="muted small">Find your starting point and skip what you already know.</div></div><button class="btn pink" data-act="placement">Start</button></div>` : ''}
+  ${units}`;
+}
+
+function node(s, next) {
+  const st = store.get().skills[s.id];
+  const lvl = st?.level || 0;
+  const crowns = lvl ? '⭐'.repeat(lvl) + '☆'.repeat(3 - lvl) : '<span class="muted">new</span>';
+  const cls = [`l${lvl}`, learn.isWeak(s.id) ? 'weak' : '', s.id === next ? 'next' : ''].join(' ');
+  return `<button class="node ${cls}" data-act="skill" data-arg="${s.id}"><div class="disc">${s.icon}</div><div class="t">${h(s.title)}</div><div class="crowns">${crowns}</div></button>`;
+}
+
+ACTIONS.skill = (id) => { sfx.tap(); startLesson('skill', id); };
+ACTIONS.mixed = (u) => { sfx.tap(); startLesson('mixed', u); };
+ACTIONS.placement = () => askPlacement(false);
+ACTIONS.review = () => {
+  sfx.tap();
+  if (!learn.buildReview()) return toast('Finish a lesson first, then review it here');
+  startLesson('review');
+};
+ACTIONS.warmup = () => { sfx.tap(); startLesson('warmup'); };
+
+// ---------- Practice ----------
+function renderPractice() {
+  const due = SKILLS.filter((s) => learn.isDue(s.id) || learn.isWeak(s.id));
+  const opt = (act, ic, t, d, arg = '') => `<button class="card row" style="width:100%;text-align:left" data-act="${act}" data-arg="${arg}"><span style="font-size:44px">${ic}</span><div class="grow"><h3>${t}</h3><div class="muted small">${d}</div></div><span style="font-size:28px;color:var(--accent)">›</span></button>`;
+  return `<h1 style="margin-bottom:16px">Practise</h1>
+  <div class="stack">
+    ${opt('warmup', '⚡', 'Fact warm-up', 'Two minutes on times-table and division facts. It picks the facts you find hard and shows a quick strategy for each.')}
+    ${opt('review', '🔁', 'Review', due.length ? `${due.length} skill${due.length > 1 ? 's' : ''} ready to review: ${due.slice(0, 4).map((s) => h(s.title)).join(', ')}${due.length > 4 ? '…' : ''}` : 'Mixed questions from skills you’ve learned, so they stick.')}
+    ${UNITS.map((u) => opt('mixed', '🎲', `Mixed: ${h(u.title)}`, h(u.blurb), u.id)).join('')}
+    ${opt('placement', '🎼', 'Placement check', 'Re-run the Year 6 check to update your starting points.')}
+  </div>`;
+}
+
+// ---------- Collection ----------
+function renderCollection() {
+  const p = store.get();
+  const owned = new Set(p.collection);
+  return `<div class="row" style="margin-bottom:6px"><h1 class="grow">Sticker book</h1><span class="pill notes">🎵 ${p.notes}</span></div>
+  <p class="muted">${owned.size} of ${game.STICKERS.length} collected. You can win a sticker in every lesson, or buy one with music notes.</p>
+  <div class="stickers">
+    ${game.STICKERS.map((s) => {
+      const have = owned.has(s.id);
+      return `<button class="sticker ${have ? '' : 'locked'}" style="border-color:${have ? game.RARITY_COLOUR[s.rarity] : ''}" ${have ? '' : `data-act="buy" data-arg="${s.id}"`}>
+        <div class="e">${s.e}</div><div class="n">${have ? h(s.name) : '???'}</div>
+        <div class="r" style="color:${game.RARITY_COLOUR[s.rarity]}">${have ? s.rarity : `🎵 ${game.PRICE[s.rarity]}`}</div></button>`;
+    }).join('')}
+  </div>
+  <h2 style="margin:28px 0 12px">Stage themes</h2>
+  <div class="card">
+    ${game.THEMES.map((t) => {
+      const have = t.price === 0 || owned.has('theme:' + t.id);
+      const on = p.equipped.theme === t.id;
+      return `<div class="list-row"><span class="theme-swatch" style="background:linear-gradient(135deg, ${t.accent} 50%, ${t.accent2} 50%)"></span><div class="grow"><h3>${h(t.name)}</h3></div>
+      ${on ? '<span class="chip good">Using</span>' : have ? `<button class="btn ghost" data-act="theme" data-arg="${t.id}">Use</button>` : `<button class="btn" data-act="buytheme" data-arg="${t.id}">🎵 ${t.price}</button>`}</div>`;
+    }).join('')}
+  </div>`;
+}
+ACTIONS.buy = (id) => {
+  const p = store.get();
+  const s = game.STICKERS.find((x) => x.id === id);
+  const price = game.PRICE[s.rarity];
+  if (p.notes < price) { sfx.wrong(); return toast(`You need ${price - p.notes} more music notes`); }
+  modal(`<div class="center stack"><h2>Buy a mystery ${s.rarity} sticker?</h2><p class="muted">Costs 🎵 ${price}. You have 🎵 ${p.notes}.</p>
+    <button class="btn wide" data-m="y">Buy it</button><button class="btn ghost wide" data-m="n">Not now</button></div>`, (el, close) => {
+    el.querySelector('[data-m=n]').onclick = close;
+    el.querySelector('[data-m=y]').onclick = () => {
+      p.notes -= price; p.collection.push(id); store.save(); close(); sfx.unlock(); confetti(24);
+      modal(`<div class="center stack"><div class="sticker-reveal">${s.e}</div><h2>${h(s.name)}!</h2><p class="muted">${s.rarity} sticker added to your book</p><button class="btn wide" data-m="ok">Yay!</button></div>`, (e2, c2) => e2.querySelector('[data-m=ok]').onclick = () => { c2(); render(); });
+    };
+  });
+};
+ACTIONS.theme = (id) => { store.get().equipped.theme = id; store.save(); sfx.tap(); render(); };
+ACTIONS.buytheme = (id) => {
+  const p = store.get();
+  const t = game.THEMES.find((x) => x.id === id);
+  if (p.notes < t.price) { sfx.wrong(); return toast(`You need ${t.price - p.notes} more music notes`); }
+  p.notes -= t.price; p.collection.push('theme:' + id); p.equipped.theme = id; store.save(); sfx.unlock(); confetti(20); render();
+};
+
+// ---------- Profile ----------
+function renderProfile() {
+  const p = store.get();
+  const lv = game.levelInfo(p.xp);
+  const totalAns = Object.values(p.days).reduce((a, d) => a + d.answered, 0);
+  const totalOk = Object.values(p.days).reduce((a, d) => a + d.correct, 0);
+  return `<div class="card row" style="margin-bottom:16px"><img src="${MIKU}" style="width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:50% 10%;border:4px solid var(--accent)">
+    <div class="grow"><h1>${h(p.name)}</h1><div class="muted">Level ${lv.level} · ${p.xp} XP total</div>
+    <div class="bar" style="margin-top:8px"><i style="width:${(lv.into / lv.need) * 100}%"></i></div><div class="small muted" style="margin-top:4px">${lv.need - lv.into} XP to level ${lv.level + 1}</div></div></div>
+  <div class="stats" style="margin-bottom:16px">
+    <div class="stat"><b>🔥 ${p.streak.count}</b><span>Streak · best ${p.streak.best}</span></div>
+    <div class="stat"><b>${totalOk}</b><span>Right answers</span></div>
+    <div class="stat"><b>${totalAns ? Math.round((totalOk / totalAns) * 100) : 0}%</b><span>Accuracy</span></div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="list-row"><div class="grow"><h3>Sound effects</h3></div><button class="switch ${p.settings.sound ? 'on' : ''}" data-act="sound"></button></div>
+    <div class="list-row"><div class="grow"><h3>Daily goal</h3><div class="muted small">XP per day</div></div>
+      <div class="seg">${[30, 50, 80, 120].map((v) => `<button class="${p.dailyGoal === v ? 'on' : ''}" data-act="goal" data-arg="${v}">${v}</button>`).join('')}</div></div>
+    <div class="list-row"><div class="grow"><h3>Streak freezes</h3><div class="muted small">Saves your streak if you miss one day. You earn one every 7 days.</div></div><b>🧊 ${p.streak.freezes}</b></div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <h3>Backup</h3>
+    <p class="muted small">Progress saves on this iPad automatically. Save a backup to the Files app now and then, in case Safari’s data gets cleared.</p>
+    <div class="row" style="flex-wrap:wrap"><button class="btn" data-act="backup">💾 Save backup</button><button class="btn ghost" data-act="restore">📂 Restore backup</button></div>
+    <input type="file" id="file" accept="application/json,.json" class="hidden">
+  </div>
+  <button class="btn ghost wide" data-act="parent">👪 Parent area</button>
+  ${credit()}`;
+}
+ACTIONS.sound = () => { const p = store.get(); p.settings.sound = !p.settings.sound; setEnabled(p.settings.sound); store.save(); sfx.tap(); render(); };
+ACTIONS.goal = (v) => { store.get().dailyGoal = +v; store.save(); render(); };
+ACTIONS.backup = () => store.exportBackup().then(() => toast('Backup ready'));
+ACTIONS.restore = () => {
+  const f = document.getElementById('file');
+  f.onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    modal(`<div class="center stack"><h2>Restore this backup?</h2><p class="muted">It replaces the progress on this iPad.</p><button class="btn pink wide" data-m="y">Restore</button><button class="btn ghost wide" data-m="n">Cancel</button></div>`, (el, close) => {
+      el.querySelector('[data-m=n]').onclick = close;
+      el.querySelector('[data-m=y]').onclick = () => { close(); restoreFrom(file); };
+    });
+  };
+  f.click();
+};
+ACTIONS.parent = () => {
+  const p = store.get();
+  if (parentUnlocked) { tab = 'parent'; return render(); }
+  pinPad(p.parent.pin ? 'Enter parent PIN' : 'Set a 4-digit parent PIN', (pin) => {
+    if (!p.parent.pin) { p.parent.pin = pin; store.save(); }
+    else if (pin !== p.parent.pin) { toast('Wrong PIN'); return false; }
+    parentUnlocked = true; tab = 'parent'; render(); return true;
+  });
+};
+
+function pinPad(title, done) {
+  let pin = '';
+  modal(`<div class="center stack"><h2>${title}</h2><div class="answer-box" id="pin" style="margin:0 auto">····</div>
+    <div class="keypad" style="grid-template-columns:repeat(3,1fr);max-width:320px">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 'C', 0, '⌫'].map((k) => `<button class="key" data-k="${k}">${k}</button>`).join('')}</div></div>`, (el, close) => {
+    const show = () => el.querySelector('#pin').textContent = '•'.repeat(pin.length) + '·'.repeat(4 - pin.length);
+    el.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => {
+      const k = b.dataset.k;
+      if (k === 'C') pin = ''; else if (k === '⌫') pin = pin.slice(0, -1); else if (pin.length < 4) pin += k;
+      show();
+      if (pin.length === 4) { if (done(pin) !== false) close(); else { pin = ''; show(); } }
+    });
+  });
+}
+
+// ---------- Parent ----------
+function renderParent() {
+  const p = store.get();
+  const days = [];
+  for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const k = store.today(d); days.push([k, p.days[k] || { xp: 0, seconds: 0, correct: 0, answered: 0 }]); }
+  const maxMin = Math.max(10, ...days.map(([, d]) => d.seconds / 60));
+  const chart = `<div style="display:flex;align-items:flex-end;gap:6px;height:140px;padding-top:10px">${days.map(([k, d]) => {
+    const m = d.seconds / 60;
+    return `<div style="flex:1;text-align:center"><div title="${Math.round(m)} min" style="height:${(m / maxMin) * 110}px;min-height:${m ? 4 : 2}px;background:${d.xp >= p.dailyGoal ? 'var(--accent)' : 'var(--line)'};border-radius:6px 6px 2px 2px"></div><div class="small muted" style="font-size:11px">${k.slice(8)}</div></div>`;
+  }).join('')}</div>`;
+  const week = days.slice(7).reduce((a, [, d]) => ({ min: a.min + d.seconds / 60, ok: a.ok + d.correct, n: a.n + d.answered }), { min: 0, ok: 0, n: 0 });
+
+  const chip = (id) => {
+    const a = learn.accuracy(id);
+    if (a == null) return '<span class="chip none">not started</span>';
+    const c = a >= 0.85 ? 'good' : a >= 0.65 ? 'mid' : 'bad';
+    return `<span class="chip ${c}">${Math.round(a * 100)}%</span>`;
+  };
+  const weak = SKILLS.filter((s) => learn.isWeak(s.id));
+  const tables = UNITS.map((u) => `<h3 style="margin:22px 0 8px">${h(u.stage)}: ${h(u.title)}</h3>
+    <table class="report"><tr><th>Skill</th><th>Strand</th><th>Stars</th><th>Recent accuracy</th><th>Answered</th><th>Last</th></tr>
+    ${SKILLS.filter((s) => s.unit === u.id).map((s) => { const st = p.skills[s.id]; return `<tr><td>${s.icon} ${h(s.title)}<div class="small muted">${h(s.curriculum || '')}</div></td><td class="small">${h(s.strand)}</td><td>${'⭐'.repeat(st?.level || 0) || '–'}</td><td>${chip(s.id)}</td><td>${st?.attempts || 0}</td><td class="small">${st?.last || '–'}</td></tr>`; }).join('')}
+    </table>`).join('');
+
+  let grid = '<table class="report" style="text-align:center;font-size:13px"><tr><th>×</th>';
+  for (let b = 2; b <= 12; b++) grid += `<th style="text-align:center">${b}</th>`;
+  grid += '</tr>';
+  for (let a = 2; a <= 12; a++) {
+    grid += `<tr><th>${a}</th>`;
+    for (let b = 2; b <= 12; b++) {
+      const sc = factScore(a, b);
+      const bg = sc == null ? '#f1f4f6' : sc > 0.8 ? '#bfeedd' : sc > 0.55 ? '#ffe7a8' : '#ffc4c6';
+      grid += `<td style="background:${bg};padding:6px 2px;text-align:center;border:1px solid #fff">${a * b}</td>`;
+    }
+    grid += '</tr>';
+  }
+  grid += '</table>';
+
+  return `<div class="row" style="margin-bottom:16px"><h1 class="grow">Parent area</h1><button class="btn ghost" data-act="leaveparent">Done</button></div>
+  <div class="stats" style="margin-bottom:16px">
+    <div class="stat"><b>${Math.round(week.min)}</b><span>Minutes this week</span></div>
+    <div class="stat"><b>${week.n}</b><span>Questions this week</span></div>
+    <div class="stat"><b>${week.n ? Math.round((week.ok / week.n) * 100) : 0}%</b><span>Accuracy this week</span></div>
+  </div>
+  <div class="card" style="margin-bottom:16px"><h3>Minutes per day (last 14 days)</h3><div class="small muted">Teal bars are days she met her ${p.dailyGoal} XP goal.</div>${chart}</div>
+  <div class="card" style="margin-bottom:16px"><h3>Needs attention</h3>
+    ${weak.length ? weak.map((s) => `<div class="list-row"><span style="font-size:26px">${s.icon}</span><div class="grow"><b>${h(s.title)}</b><div class="small muted">${h(s.curriculum || s.strand)}</div></div>${chip(s.id)}</div>`).join('') : '<p class="muted">Nothing below 70% recent accuracy. 🎉</p>'}
+  </div>
+  <div class="card" style="margin-bottom:16px;overflow-x:auto"><h3>Times-table fluency</h3><div class="small muted" style="margin-bottom:8px">Green: quick and accurate. Yellow: slow or shaky. Red: often wrong. Grey: not seen yet.</div>${grid}</div>
+  <div class="card" style="overflow-x:auto"><h3>All skills</h3>${tables}</div>
+  <div class="card" style="margin-top:16px"><h3>Settings</h3>
+    <div class="list-row"><div class="grow">Change parent PIN</div><button class="btn ghost" data-act="newpin">Change</button></div>
+    <div class="list-row"><div class="grow">Re-run placement check</div><button class="btn ghost" data-act="placement">Start</button></div>
+    <div class="list-row"><div class="grow"><b style="color:var(--bad)">Reset all progress</b><div class="small muted">Save a backup first. This can’t be undone.</div></div><button class="btn bad" data-act="wipe">Reset</button></div>
+  </div>`;
+}
+ACTIONS.leaveparent = () => { parentUnlocked = false; tab = 'profile'; render(); };
+ACTIONS.newpin = () => pinPad('New 4-digit PIN', (pin) => { store.get().parent.pin = pin; store.save(); toast('PIN changed'); });
+ACTIONS.wipe = () => modal(`<div class="center stack"><h2>Reset everything?</h2><p class="muted">All XP, stars, stickers and streaks on this iPad will be deleted. This can’t be undone unless you have a backup file.</p><button class="btn bad wide" data-m="y">Yes, reset</button><button class="btn ghost wide" data-m="n">Cancel</button></div>`, (el, close) => {
+  el.querySelector('[data-m=n]').onclick = close;
+  el.querySelector('[data-m=y]').onclick = () => { close(); store.reset(); parentUnlocked = false; tab = 'learn'; render(); };
+});
+
+// ---------- Lesson runner ----------
+function startLesson(mode, arg) {
+  let qs;
+  let title;
+  if (mode === 'skill') { qs = learn.buildLesson(arg); title = skillById(arg).title; }
+  else if (mode === 'review') { qs = learn.buildReview(); title = 'Review'; }
+  else if (mode === 'mixed') { qs = learn.buildMixed(arg); title = 'Mixed challenge'; }
+  else if (mode === 'placement') { qs = learn.buildPlacement(); title = 'Placement check'; }
+  else if (mode === 'warmup') { qs = Array.from({ length: 15 }, () => genFact()); title = 'Fact warm-up'; }
+  if (!qs || !qs.length) return;
+  lesson = {
+    mode, arg, title, qs, i: 0, total: qs.length,
+    firstTry: new Map(), // index -> ok
+    correct: 0, combo: 0, maxCombo: 0, retries: 0,
+    input: '', sel: null, phase: 'answer', showHint: false,
+    started: Date.now(), qStart: Date.now(), active: 0,
+    placement: {},
+  };
+  window.scrollTo(0, 0);
+  render();
+}
+
+function currentQ() { return lesson.qs[lesson.i]; }
+
+function keypadKeys(q) {
+  // All keys stay live: dimming '−' or '.' would give the answer away.
+  const k = (v, label = v, cls = '') => `<button class="key ${cls}" data-key="${v}">${label}</button>`;
+  return `<div class="keypad">
+    ${k('7')}${k('8')}${k('9')}${k('/', '⁄')}${k('back', '⌫', 'fn')}
+    ${k('4')}${k('5')}${k('6')}${k('.')}${k('−')}
+    ${k('1')}${k('2')}${k('3')}${k('0')}${k('clear', 'C', 'fn')}
+  </div>`;
+}
+
+function renderLesson() {
+  const L = lesson;
+  if (L.phase === 'done') return renderResults();
+  const q = currentQ();
+  const progress = (L.i / L.qs.length) * 100;
+  const isChoice = q.type === 'choice';
+  const fb = L.phase === 'feedback';
+  const ok = L.lastOk;
+  const shownAnswer = isChoice ? q.answer : (q.pre ? q.pre + (q.pre === '$' ? '' : ' ') : '') + (q.answerText || (q.pre === '$' && !Number.isInteger(q.answer) ? q.answer.toFixed(2) : fmt(q.answer))) + (q.unit ? (q.unit === '°' ? '' : ' ') + q.unit : '');
+
+  const left = `<div class="qleft">
+    <div class="qhead"><img class="avatar" src="${MIKU}" alt=""><div class="grow"><div class="qtag">${h(q.tag || skillById(q.skill)?.title || L.title)}${q.retry ? ' · try again' : ''}</div>
+      <div class="qtext">${q.prompt}${q.big ? `<span class="big">${q.big}</span>` : ''}</div></div></div>
+    ${q.visual ? `<div class="qvisual">${q.visual}</div>` : ''}
+    ${L.showHint && !fb ? `<div class="hint">💡 ${q.hint}</div>` : ''}
+  </div>`;
+  const right = `<div class="qright">${isChoice
+    ? `<div class="choices">${q.choices.map((c) => `<button class="choice ${L.sel === c ? 'sel' : ''} ${fb && c === q.answer ? 'right' : ''} ${fb && !ok && L.sel === c ? 'wrong' : ''}" data-choice="${h(c)}">${c}</button>`).join('')}</div>`
+    : `<div class="answer-row">${q.pre ? `<span class="unit-label">${q.pre}</span>` : ''}<div class="answer-box ${fb ? '' : 'focus'}" style="${fb ? `border-color:${ok ? 'var(--good)' : 'var(--bad)'}` : ''}">${h(L.input)}${fb ? '' : '<span class="caret"></span>'}</div>${q.unit ? `<span class="unit-label">${q.unit}</span>` : ''}</div><div style="${fb ? 'opacity:.35;pointer-events:none' : ''}">${keypadKeys(q)}</div>`}</div>`;
+
+  const foot = fb
+    ? `<div class="lesson-foot ${ok ? 'good' : 'bad'}"><div class="feedback"><h3>${ok ? '✓ ' + L.praise : '✗ ' + L.praise}</h3>
+        ${ok ? (q.explainOnRight ? `<div class="explain">${q.explain}</div>` : '') : `<div class="explain"><b>Answer: ${shownAnswer}</b><br>${q.explain || ''}</div>`}</div>
+        <button class="btn ${ok ? 'good' : 'bad'}" id="cont">Continue</button></div>`
+    : `<div class="lesson-foot">${q.hint ? `<button class="hintbtn" id="hint">💡 Hint</button>` : ''}<div class="grow"></div><button class="btn" id="check" ${(isChoice ? L.sel == null : L.input === '') ? 'disabled' : ''}>Check</button></div>`;
+
+  $app.innerHTML = `<div class="lesson">
+    <div class="lesson-top"><button class="x" id="quit" aria-label="Quit">✕</button><div class="bar"><i style="width:${progress}%"></i></div><div class="combo" id="combo">${L.combo >= 2 ? `🔥 ×${L.combo}` : ''}</div></div>
+    <div class="qarea">${left}${right}</div>
+    ${foot}
+  </div>`;
+
+  document.getElementById('quit').onclick = () => modal(`<div class="center stack"><h2>Leave this lesson?</h2><p class="muted">You’ll lose progress in this lesson.</p><button class="btn wide" data-m="n">Keep going</button><button class="btn ghost wide" data-m="y">Leave</button></div>`, (el, close) => {
+    el.querySelector('[data-m=n]').onclick = close;
+    el.querySelector('[data-m=y]').onclick = () => { close(); lesson = null; render(); };
+  });
+  if (fb) {
+    document.getElementById('cont').onclick = next;
+  } else {
+    document.getElementById('check').onclick = check;
+    const hb = document.getElementById('hint');
+    if (hb) hb.onclick = () => { L.showHint = true; L.usedHint = true; renderLesson(); };
+    $app.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => { unlock(); press(b.dataset.key); });
+    $app.querySelectorAll('[data-choice]').forEach((b) => b.onclick = () => { unlock(); sfx.tap(); L.sel = b.dataset.choice; renderLesson(); });
+  }
+}
+
+function press(k) {
+  const L = lesson;
+  if (L.phase !== 'answer') return;
+  sfx.tap();
+  if (k === 'back') L.input = L.input.slice(0, -1);
+  else if (k === 'clear') L.input = '';
+  else if (k === '−') L.input = L.input.startsWith('−') ? L.input.slice(1) : '−' + L.input;
+  else if (L.input.length < 12) {
+    if (k === '.' && /\.\d*$/.test(L.input.split('/').pop())) return;
+    if (k === '/' && L.input.includes('/')) return;
+    L.input += k;
+  }
+  renderLesson();
+}
+
+function isCorrect(q, L) {
+  if (q.type === 'choice') return L.sel === q.answer;
+  if (q.check) return q.check(L.input.replace(/−/g, '-'));
+  const v = parseAnswer(L.input);
+  if (Number.isNaN(v)) return false;
+  if (q.requireFraction && !L.input.includes('/') && !Number.isInteger(q.answer)) return false;
+  return near(v, q.answer, q.tol ?? 1e-6) || (q.accept || []).some((a) => near(v, a, q.tol ?? 1e-6));
+}
+
+function check() {
+  const L = lesson;
+  const q = currentQ();
+  const ok = isCorrect(q, L);
+  const ms = Date.now() - L.qStart;
+  L.active += Math.min(ms, 90000);
+  L.lastOk = ok;
+  L.phase = 'feedback';
+  const first = !q.retry;
+  const d = store.dayRecord();
+  d.answered++;
+  if (ok) d.correct++;
+  if (q.fact) recordFact(q.fact, ok, ms);
+  if (first) {
+    if (q.skill && L.mode !== 'warmup') learn.record(q.skill, ok);
+    if (L.mode === 'placement') { const r = L.placement[q.skill] || (L.placement[q.skill] = { correct: 0, total: 0 }); r.total++; if (ok) r.correct++; }
+    if (ok) L.correct++;
+  }
+  if (ok) {
+    L.combo++;
+    L.maxCombo = Math.max(L.maxCombo, L.combo);
+    L.praise = pick(PRAISE);
+    if (L.combo > 0 && L.combo % 5 === 0) { sfx.combo(); game.questEvent('combo'); } else sfx.correct();
+    if (first) game.questEvent('correct');
+  } else {
+    L.combo = 0;
+    L.praise = pick(ENCOURAGE);
+    sfx.wrong();
+    // Re-ask a fresh version of a missed question at the end (not in placement).
+    if (first && L.mode !== 'placement' && L.retries < 4) {
+      const sk = skillById(q.skill);
+      const again = L.mode === 'warmup' ? genFact() : { ...sk.gen(q.diff), skill: q.skill, diff: q.diff };
+      L.qs.push({ ...again, retry: true });
+      L.retries++;
+    }
+  }
+  store.save();
+  renderLesson();
+  if (ok && L.combo >= 2) document.getElementById('combo')?.classList.add('pop');
+}
+
+function next() {
+  const L = lesson;
+  L.i++;
+  L.input = ''; L.sel = null; L.showHint = false; L.phase = 'answer'; L.qStart = Date.now();
+  if (L.i >= L.qs.length) return finish();
+  renderLesson();
+}
+
+function finish() {
+  const L = lesson;
+  const p = store.get();
+  const n = L.total;
+  const pct = L.correct / n;
+  const seconds = Math.round(L.active / 1000);
+  store.dayRecord().seconds += seconds;
+
+  let xp = L.correct * 10 + 10 + (pct === 1 ? 10 : 0) + Math.min(10, Math.max(0, L.maxCombo - 2) * 2);
+  if (L.mode === 'placement') xp = 30;
+  let notes = 5 + L.correct;
+  p.notes += notes;
+  const res = { xp, notes, pct, seconds, levelUp: null, sticker: null, quests: [], goal: false, lvlUp: false };
+
+  if (L.mode === 'skill') {
+    const r = learn.finishSkillLesson(L.arg, L.correct, n);
+    res.levelUp = r.levelUp ? r.newLevel : null;
+  } else if (L.mode === 'review') {
+    const bySkill = {};
+    L.qs.filter((q) => !q.retry).forEach((q, i) => { (bySkill[q.skill] ||= []).push(i); });
+    for (const id of Object.keys(bySkill)) learn.finishSkillLesson(id, Math.round(pct * bySkill[id].length), bySkill[id].length, { review: true });
+    res.quests.push(...game.questEvent('review'));
+  } else if (L.mode === 'placement') {
+    learn.applyPlacement(L.placement);
+  } else if (L.mode === 'warmup') {
+    res.quests.push(...game.questEvent('warmup'));
+  }
+  res.quests.push(...game.questEvent('lessons'));
+  if (pct === 1) res.quests.push(...game.questEvent('perfect'));
+  res.quests.push(...game.questEvent('xp', xp));
+
+  const g = game.addXP(xp);
+  res.goal = g.goalJustMet; res.lvlUp = g.levelUp;
+
+  // Sticker drop: always on a star level-up or a perfect lesson, else 40% when she got at least half right.
+  if (L.mode !== 'placement' && (res.levelUp || pct === 1 || (pct >= 0.5 && Math.random() < 0.4))) res.sticker = game.rollSticker(res.levelUp ? 0.1 : 0);
+  p.history.unshift({ at: new Date().toISOString(), mode: L.mode, skill: L.arg || null, correct: L.correct, total: n, seconds });
+  p.history = p.history.slice(0, 100);
+  store.save();
+  L.res = res;
+  L.phase = 'done';
+  sfx.complete();
+  confetti(pct >= 0.8 ? 50 : 20);
+  renderLesson();
+}
+
+function renderResults() {
+  const L = lesson;
+  const r = L.res;
+  const pct = Math.round(r.pct * 100);
+  const headline = L.mode === 'placement' ? 'Sound check complete!' : pct === 100 ? 'Perfect performance!' : pct >= 80 ? 'Great show!' : pct >= 50 ? 'Good practice!' : 'Thanks for practising!';
+  const sub = L.mode === 'placement' ? (Object.values(L.placement).some((x) => x.correct > 0) ? 'Your path is set up. Skills you already know have stars, so you can jump ahead.' : 'Your path starts at the beginning. Every lesson will build you up!')
+    : r.levelUp ? `${skillById(L.arg).title} is now ${'⭐'.repeat(r.levelUp)}${r.levelUp === 3 ? ': mastered!' : ''}`
+    : L.mode === 'skill' && pct < 80 ? 'Get 80% or more to earn the next star. Try again when you’re ready.' : 'Every bit of practice counts.';
+  $app.innerHTML = `<main class="screen full" style="max-width:640px"><div class="center stack" style="margin-top:3vh">
+    <img class="result-miku" src="${MIKU}" alt="">
+    <h1>${headline}</h1>
+    <p class="muted" style="font-size:20px">${h(sub)}</p>
+    <div class="stats"><div class="stat"><b>${L.correct}/${L.total}</b><span>Correct</span></div><div class="stat"><b>+${r.xp}</b><span>XP</span></div><div class="stat"><b>+${r.notes}🎵</b><span>Notes</span></div></div>
+    ${r.goal ? `<div class="card"><b>🔥 Daily goal reached!</b> Streak: ${store.get().streak.count} day${store.get().streak.count > 1 ? 's' : ''}. +20 🎵</div>` : ''}
+    ${r.lvlUp ? `<div class="card"><b>⭐ Level up!</b> You’re now level ${game.levelInfo(store.get().xp).level}.</div>` : ''}
+    ${r.quests.map((q) => `<div class="card">🎯 Quest complete: <b>${h(q.text)}</b> +${q.reward} 🎵</div>`).join('')}
+    ${r.sticker ? `<div class="card"><div class="sticker-reveal">${r.sticker.e}</div><h3>New sticker: ${h(r.sticker.name)}</h3><div class="small" style="color:${game.RARITY_COLOUR[r.sticker.rarity]};font-weight:800;text-transform:uppercase">${r.sticker.rarity}</div></div>` : ''}
+    <button class="btn wide" id="done">Continue</button>
+    ${L.mode === 'skill' && pct < 80 ? `<button class="btn ghost wide" id="again">Try again</button>` : ''}
+  </div></main>`;
+  if (r.sticker) setTimeout(() => sfx.unlock(), 500);
+  document.getElementById('done').onclick = () => { lesson = null; tab = 'learn'; render(); window.scrollTo(0, 0); };
+  const again = document.getElementById('again');
+  if (again) again.onclick = () => startLesson('skill', L.arg);
+}
+
+// Hardware keyboard support (Magic Keyboard / Smart Keyboard)
+document.addEventListener('keydown', (e) => {
+  if (!lesson || lesson.phase === 'done') return;
+  if (lesson.phase === 'feedback') { if (e.key === 'Enter') next(); return; }
+  const q = currentQ();
+  if (q.type === 'choice') {
+    const i = Number(e.key) - 1;
+    if (i >= 0 && i < q.choices.length) { lesson.sel = q.choices[i]; renderLesson(); }
+    if (e.key === 'Enter' && lesson.sel != null) check();
+    return;
+  }
+  if (/^[0-9]$/.test(e.key)) press(e.key);
+  else if (e.key === '.' || e.key === '/') press(e.key);
+  else if (e.key === '-') press('−');
+  else if (e.key === 'Backspace') press('back');
+  else if (e.key === 'Enter' && lesson.input) check();
+});
+
+function credit() {
+  return `<p class="credit">Hatsune Miku art © Crypton Future Media, INC. <a href="https://piapro.net" target="_blank" rel="noopener">www.piapro.net</a>. Used as non-commercial fan content under the Piapro Character License.<br>Mathu is a personal learning project, not affiliated with Crypton.</p>`;
+}
+
+// ---------- boot ----------
+const p = store.load();
+if (p) { setEnabled(p.settings.sound); game.checkStreak(); }
+render();
+document.addEventListener('pointerdown', unlock, { once: true });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

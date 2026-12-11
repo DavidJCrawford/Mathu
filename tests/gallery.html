@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathu question gallery</title><link rel="stylesheet" href="../css/style.css">
+<style>body{user-select:text}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;padding:16px}.g .card{font-size:15px}.g .qtext{font-size:18px}.g .big{font-size:22px!important}.g svg{max-height:200px;width:100%}</style></head>
+<body><div class="g" id="g"></div>
+<script type="module">
+import { SKILLS } from '../js/skills.js';
+const want = new URLSearchParams(location.search).get('visual');
+const out = [];
+for (const s of SKILLS) for (let i = 0; i < 12; i++) {
+  const q = s.gen(2);
+  if (want && !q.visual) continue;
+  out.push(`<div class="card"><div class="qtag">${s.id}</div><div class="qtext">${q.prompt}${q.big ? `<span class="big">${q.big}</span>` : ''}</div>${q.visual ? `<div class="qvisual">${q.visual}</div>` : ''}<div class="small"><b>A:</b> ${q.type === 'choice' ? q.answer + ' &nbsp;[' + q.choices.join(' | ') + ']' : (q.answerText || q.answer)}</div></div>`);
+  if (want) break;
+}
+document.getElementById('g').innerHTML = out.join('');
+</script></body></html>

@@ -1,0 +1,93 @@
+// Profile + progress persistence. Auto-saves to localStorage; export/import a JSON backup file.
+const KEY = 'mathu.profile.v1';
+
+export function today(d = new Date()) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+function blank() {
+  return {
+    version: 1,
+    name: '',
+    created: new Date().toISOString(),
+    xp: 0,
+    notes: 0,              // currency (music notes)
+    dailyGoal: 50,         // XP per day
+    streak: { count: 0, last: null, best: 0, freezes: 1 },
+    days: {},              // 'YYYY-MM-DD' -> { xp, seconds, correct, answered }
+    skills: {},            // skillId -> { level 0..3, attempts, correct, recent: [1,0,...], last, due }
+    facts: {},             // 'a x b' -> { seen, wrong, ms }
+    collection: [],        // collectible ids owned
+    equipped: { theme: 'teal' },
+    quests: { date: null, list: [] },
+    placementDone: false,
+    settings: { sound: true, music: false },
+    parent: { pin: null },
+    history: [],           // recent lessons { at, skill, correct, total, seconds }
+  };
+}
+
+let state = null;
+
+export function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    state = raw ? { ...blank(), ...JSON.parse(raw) } : null;
+  } catch { state = null; }
+  return state;
+}
+
+export function create(name) {
+  state = blank();
+  state.name = name;
+  save();
+  return state;
+}
+
+export function get() { return state; }
+
+export function save() {
+  if (state) localStorage.setItem(KEY, JSON.stringify(state));
+}
+
+export function reset() {
+  localStorage.removeItem(KEY);
+  state = null;
+}
+
+export function dayRecord(date = today()) {
+  if (!state.days[date]) state.days[date] = { xp: 0, seconds: 0, correct: 0, answered: 0 };
+  return state.days[date];
+}
+
+export function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const name = `mathu-backup-${(state.name || 'me').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${today()}.json`;
+  const file = new File([blob], name, { type: 'application/json' });
+  // iPad: the share sheet offers "Save to Files". Fall back to a download link.
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    return navigator.share({ files: [file], title: 'Mathu backup' }).catch(() => download(blob, name));
+  }
+  download(blob, name);
+  return Promise.resolve();
+}
+
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+export function importBackup(file) {
+  return file.text().then((text) => {
+    const data = JSON.parse(text);
+    if (!data || data.version !== 1 || typeof data.xp !== 'number') throw new Error('That file is not a Mathu backup.');
+    state = { ...blank(), ...data };
+    save();
+    return state;
+  });
+}

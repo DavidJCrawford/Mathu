@@ -1,0 +1,234 @@
+# Mathu spec
+
+A maths practice web app for one Year 6 student in Hamilton who starts Year 7 at Fairfield Intermediate in 2027. The aim is to be well prepared for the start of **Year 7**, **Year 8** and **Year 9** (high school). The content follows the NZ Curriculum (see [research.md](research.md)).
+
+Status key: ✅ built · 🟡 partly built · ⬜ not yet
+
+## 1. Goals
+
+1. **Close Year 6 gaps** before Year 7 starts (Feb 2027). ✅
+2. **Keep pace with the Year 7 and Year 8 programmes**, so she's ahead of each twice-yearly school assessment (SMART or PAT). ✅
+3. **Arrive at high school (2029) solid on Year 8 maths**, with a first look at Year 9. That's what entry and placement tests and the later numeracy standard check. ✅
+4. **Make her want to come back**: short, fun sessions, streaks, collectibles and Hatsune Miku styling. ✅
+5. **Keep it clean and simple**: big touch targets, one question at a time, no clutter. ✅
+
+Not goals:
+- Replacing her teacher.
+- Teaching new topics from scratch with videos.
+- Multiple users or accounts.
+- A server.
+
+## 2. Users
+
+- **Student (main user):** about 11, on an **iPad** in Safari or as a home-screen app. Likes Hatsune Miku. Needs encouragement after mistakes, and short sessions.
+- **Parent:** wants to see what she's practising, where she's struggling, and whether she's using it. Uses the PIN-protected Parent area on the same iPad.
+
+## 3. Platform and technical decisions
+
+| Decision | Choice | Why |
+|---|---|---|
+| Hosting | GitHub Pages from `main` in `DavidJCrawford/Mathu` | Free, static, no server |
+| Stack | Plain HTML/CSS/ES modules, no build step | Nothing to maintain; edit and push |
+| Target device | iPad, portrait and landscape, 768–1366 px wide | Her device |
+| Input | **On-screen keypad** (0–9 . − / ⌫ C), plus a hardware keyboard if attached | The iOS keyboard covers half the screen and offers letters. Keys are never dimmed, so the keypad never hints at the answer's sign or form |
+| Storage | `localStorage` key `mathu.profile.v1`, auto-saved after every answer | Works offline. No account |
+| Backup | **Save backup** exports a JSON file through the iOS share sheet ("Save to Files"). **Restore** imports it | Safari can clear website data. Home-screen apps keep separate storage from Safari |
+| Offline | Service worker (network first, cache fallback) and a web app manifest | Works without Wi-Fi once loaded; installable via "Add to Home Screen" |
+| Sound | Web Audio synth chimes, made in code. Mute in settings | No audio files or licensing |
+| Art | Attached Hatsune Miku image, credited to Crypton Future Media under the Piapro Character License (non-commercial fan use) | She likes Miku. Credit line on the welcome and profile screens |
+
+## 4. Content model
+
+### 4.1 Stages (units)
+
+| Stage | Title | Matches | Skills |
+|---|---|---|---|
+| 1 | **Year 7 Ready** | End-of-Year-6 content (NZC Phase 2, Year 6) | 21 |
+| 2 | **Year 7** | NZC Phase 3, Year 7 teaching sequence | 22 |
+| 3 | **Year 8** | NZC Phase 3, Year 8 teaching sequence | 21 |
+| 4 | **High School Ready** | Year 9 preview (NZC Phase 4) plus entry-test mental maths | 15 |
+
+Each stage is grouped by strand: Number, Algebra, Measurement, Geometry, Statistics, Probability.
+
+### 4.2 Skills
+
+A **skill** is one focused topic, such as "Adding any fractions" or "Polygon angles". Each skill has:
+- `id`, `unit`, `strand`, `icon`, `title`
+- `curriculum`: the curriculum statement it covers, shown in the parent report
+- `placement`: whether it's in the placement check
+- `gen(difficulty)`: a function that makes a fresh random question at difficulty 1–3.
+
+Questions are **generated**, not stored. She never runs out of practice, and she can't memorise answers.
+
+The full skill list is in `js/gen/y6.js`, `y7.js`, `y8.js` and `y9.js`. Each line of the curriculum checklists in research.md maps to one or more generator sub-types.
+
+### 4.3 Question format
+
+```js
+{
+  type: 'num' | 'choice',
+  prompt: 'HTML string',
+  big: 'large maths expression (optional)',
+  answer: Number,            // for num; display string for choice
+  choices: ['…'],            // for choice
+  check: fn(input) → bool,   // optional custom checker (fractions)
+  answerText,                // how the answer is shown on a wrong attempt
+  unit, pre,                 // labels around the answer box (cm², $, x =)
+  hint,                      // a nudge, shown only if she taps 💡
+  explain,                   // the worked solution, shown after a wrong answer
+  visual,                    // optional SVG diagram
+  tol,                       // optional tolerance for rounded answers
+}
+```
+
+Answer checking:
+- Numbers accept `0.5`, `.5` and `1/2` where the values are equal.
+- Fraction questions can require **simplest form**, and can refuse decimals when a fraction is asked for.
+- Rounded answers have a tolerance (e.g. circumference to 1 dp).
+
+### 4.4 Diagrams
+
+The diagrams are SVG, drawn in `js/visuals.js`:
+- angles on a line and around a point
+- triangles
+- rectangles and right-angled triangles
+- boxes and triangular prisms
+- parallelograms and trapeziums
+- parallel lines with a transversal
+- a coordinate grid (1 or 4 quadrants)
+- a number line
+- circles and circle parts
+- a compass rose
+- regular polygons
+- Pythagoras triangles
+
+## 5. Learning design
+
+### 5.1 Lessons
+
+- A **lesson** is 8 questions on one skill. The first 2 are one level easier as a warm-up.
+- A wrong answer shows the correct answer and a **worked explanation**. A fresh question of the same kind is then added to the end of the lesson (up to 4 retries). Only first attempts count toward the score.
+- 💡 **Hint** is optional. It gives a strategy, not the answer.
+
+### 5.2 Mastery (stars)
+
+- Each skill has a level from 0 to 3 stars. A lesson runs at difficulty = level + 1.
+- **80% or more** on a lesson earns the next star. Three stars means mastered.
+- Recent accuracy (last 20 first attempts) is tracked per skill. Below 70% with at least 5 attempts marks the skill **"needs practice"** on the path and in the parent report.
+
+### 5.3 Spaced review
+
+- After each lesson, a skill is scheduled for review after 1, 3, 7, 14 then 30 days, based on its level and past reviews.
+- **Review** mixes questions from skills that are due or weak, weakest first. Passing a review (≥80%) pushes the next review further out; failing pulls it closer.
+
+### 5.4 Placement check
+
+- On first run: 2 questions from each of 11 core Year 6 skills (22 questions).
+- Both right: the skill starts at ★★. One right: ★. Neither: unstarted.
+- It can be re-run any time from Practise or the Parent area.
+
+### 5.5 Fact warm-up (times tables without rote)
+
+- 15 quick ×/÷ facts (2–12), **weighted toward facts she gets wrong or answers slowly**. ×10 facts are rarer.
+- A miss shows a **strategy** instead of "just remember it":
+  - ×4: double, double again
+  - ×9: ×10 then take one away
+  - ×6: 5 lots plus 1 more
+  - and similar for the others.
+- Speed and accuracy per fact feed a 12 × 12 heat-map in the Parent area.
+
+### 5.6 Mixed challenge
+
+12 questions from across a stage, at each skill's current level. Good practice before a school assessment.
+
+## 6. Gamification
+
+| Element | Rule |
+|---|---|
+| **XP** | 10 per correct first attempt, +10 for finishing a lesson, +10 for a perfect lesson, up to +10 combo bonus |
+| **Levels** | XP needed per level grows (60 + 40 × level) |
+| **Daily goal** | 30 / 50 / 80 / 120 XP (default 50, about 10 minutes). Progress ring on the home screen |
+| **Streak** 🔥 | +1 for each day the goal is met. **Streak freeze** 🧊: start with 1, earn 1 every 7 days (max 3); covers one missed day |
+| **Music notes** 🎵 | Currency: +1 per correct answer, +5 per lesson, +20 for the daily goal, +15 per quest |
+| **Daily quests** | 3 a day from: finish N lessons, N right answers, a perfect lesson, a 5-answer combo, Fact warm-up, Review, earn N XP |
+| **Combo** | Counter after 2 right in a row; chime at every 5 |
+| **Stickers** | 27 original music and stage stickers in 4 rarities (common, rare, epic, legendary). One is guaranteed for a star level-up or a perfect lesson, 40% chance otherwise if she got at least half right. Locked ones can be bought with notes (40 / 90 / 180 / 400) |
+| **Stage themes** | 5 colour themes (Classic Teal free; Sakura, Midnight Live, Citrus Pop, Snow Miku bought with notes) |
+| **Celebrations** | Confetti of music notes, a bouncing Miku on the results screen, sticker spin-in |
+
+Tone: always encouraging. Wrong answers get messages like "Close! Have a look at why." There are no lives or hearts, and no penalty for mistakes beyond not earning the star.
+
+## 7. Screens
+
+1. **Welcome:** Miku, name, daily goal, restore from backup, then the placement check offer.
+2. **Learn (home):**
+   - greeting from Miku and a **Continue** button that picks the next skill: weak skills first, then the first unstarted one
+   - daily goal ring and today's quests
+   - placement banner, if not done yet
+   - the four stages, each with strand groups of skill cards: stars, "needs practice" badge, and a pulse on the next skill
+   - a mixed challenge per stage
+3. **Lesson:**
+   - quit button, progress bar, combo counter
+   - Miku avatar with the question
+   - diagram, keypad or choice buttons, Hint, Check
+   - feedback bar (green or pink) with the explanation and Continue.
+   - In landscape, the question sits on the left and the answer on the right.
+4. **Results:** score, XP, notes, daily goal and streak, level-up, completed quests, new sticker, Try again (if under 80%).
+5. **Practise:** Fact warm-up, Review (with count of skills due), mixed challenge per stage, placement check.
+6. **Stickers:** sticker book grid (locked ones show as silhouettes with a price) and the theme shop.
+7. **Me:**
+   - level and XP progress; streak, right answers and accuracy
+   - settings: sound, daily goal, streak freezes
+   - **Save backup** and **Restore backup**
+   - Parent area button
+   - Miku credit
+8. **Parent area** (4-digit PIN set on first use):
+   - minutes, questions and accuracy this week
+   - 14-day minutes chart (teal when the goal was met)
+   - "Needs attention" list
+   - **times-table fluency heat-map**
+   - every skill by stage with stars, recent accuracy, attempts and last practised, plus the curriculum line
+   - change PIN, re-run placement, reset all progress
+
+## 8. Data stored on the iPad
+
+`localStorage['mathu.profile.v1']` holds:
+
+```js
+{
+  version: 1, name, created, xp, notes, dailyGoal,
+  streak: { count, last, best, freezes },
+  days: { 'YYYY-MM-DD': { xp, seconds, correct, answered } },
+  skills: { [id]: { level, attempts, correct, recent: [0|1…20], last, due, reviews } },
+  facts: { 'axb': { seen, wrong, ms } },
+  collection: [stickerId | 'theme:id'], equipped: { theme },
+  quests: { date, list: [{ kind, text, target, progress, done, reward }] },
+  placementDone, settings: { sound }, parent: { pin }, history: [last 100 lessons]
+}
+```
+
+Time on task counts each question's time, capped at 90 s, so idle time is mostly excluded.
+
+## 9. Quality checks
+
+- `npm test` (`node tests/generators.test.js`) makes **400 questions per skill per difficulty** (about 95 000) and checks each one:
+  - no `undefined`, `NaN` or `Infinity` in the text
+  - numeric answers are finite and accepted when typed back
+  - fraction checkers accept their own canonical answer
+  - multiple-choice answers are among the choices, with no duplicates
+  - every typed question has a hint.
+- Manual pass on iPad-sized viewports (portrait 820 × 1180, landscape 1180 × 820).
+
+## 10. Roadmap / ideas
+
+- ⬜ Year 9 annual-plan ordering, once the Ministry's Word file is reviewed.
+- ⬜ Statistics questions that read a bar or dot plot, not just lists and tables.
+- ⬜ "Exam mode": a timed 20-question mixed test, PAT/entry-test style, with a printable result for the parent.
+- ⬜ Drag-to-order questions (ordering fractions, decimals, integers).
+- ⬜ Draw-on-the-question scratchpad (Apple Pencil) for working.
+- ⬜ Weekly summary on the Parent page that can be exported as an image.
+- ⬜ More stickers and themes as she levels up, e.g. seasonal sets.
+
+## 11. Changelog
+
+- **2026-12-12:** v1. Research doc; 79 skills across 4 stages; lessons, review, placement, fact warm-up, mixed challenge; XP, streaks, quests, stickers, themes; parent area; backup and restore; offline PWA; GitHub Pages.
