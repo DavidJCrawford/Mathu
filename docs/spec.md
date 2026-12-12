@@ -204,12 +204,12 @@ Tone: always encouraging. Wrong answers get messages like "Close! Have a look at
    - **Your levels:** the five levels (Level 0 to High School Ready) as colour-coded bars showing skills started, how many need practice, stars and a progress bar. Tapping a bar opens or closes it; the level holding the next skill starts open, the rest closed
    - inside an open level, compact skill cards grouped by strand: icon, title and a status (gold ★ stars, "Needs practice", "Up next" with a pulse, or "New"), then a mixed challenge button for that level
 3. **Lesson:**
-   - quit button, progress bar, combo counter
-   - stage partner avatar with the question
-   - diagram, keypad or choice buttons, Hint, Check
-   - feedback bar (green or pink) with the explanation and Continue.
-   - In landscape, the question sits on the left and the answer on the right.
-4. **Results:** score, XP, notes, daily goal and streak, rank-up, completed quests, new characters or songs, new sticker, Try again (if under 80%).
+   - top row: round quit button, progress bar, "3 / 10" question count (not shown in the placement check), and a combo chip from ×2
+   - question card: partner avatar, skill name (and a "Try again" chip on re-asked questions), the question, any big expression in a tinted panel, diagram, and the hint once asked for
+   - answer card: answer box and keypad, or choice buttons
+   - full-width footer: Hint and Check; after checking it turns green or pink with a ✓ or ✗ badge, the answer and explanation, and Continue
+   - on wide landscape screens the two cards sit side by side; otherwise they stack
+4. **Results:** partner portrait, a headline and a line matched to the score; four stat tiles (correct, XP, notes, time); one card listing anything earned (daily goal and streak, rank-up, completed quests, new characters or songs, new sticker); the Star Blaster card after a Fact warm-up; Continue, plus Try again if under 80%. Fits on one phone screen.
 5. **Practise:** two feature cards side by side, **Fact warm-up** (10 facts, Star Blaster best score) and **Review** (skills due, or "All caught up"; quieter button when nothing is due); a **Mixed challenge** grid with one colour-coded tile per level showing skills, stars and a progress bar; a low-key **Placement check** row at the bottom (shows the starting level and offers Retake).
 6. **Rewards:** a segmented tab bar (Stickers, Characters, Songs, Themes). Each tab opens with a strip showing how many are collected, with a progress bar. **Stickers:** grid with a rarity-coloured edge; locked ones are dashed silhouettes showing their price. **Characters:** portrait cards with Choose, "Your partner" or the unlock target. **Songs:** two-column cards with a round ▶ button, Use / price / unlock progress, and "Victory song" on the chosen one. **Themes:** cards with a mini preview of the app in that theme's colours, and Use or a price.
 7. **Me:**
@@ -270,6 +270,7 @@ Time on task counts each question's time, capped at 90 s, so idle time is mostly
 
 ## 11. Changelog
 
+- **2026-12-12:** Lesson and results screens tidied: question and answer cards, question count, full-width feedback footer with ✓/✗ badge; results stat tiles (now with time), one earned-items list and a compact Star Blaster card.
 - **2026-12-12:** Rewards, Me and Learn tidied to match: Rewards tab bar, collected strips and card grids (theme previews, song cards); Me header, stat tiles and grouped settings; Learn levels open and close, compact skill cards with clear status. Service worker revalidates every file so a release never mixes old and new files.
 - **2026-12-12:** Practise screen tidied: feature cards for warm-up and review, level tiles for mixed challenges, placement moved to a small row at the bottom.
 - **2026-12-12:** Home hero tidied: aligned greeting and Today cards, Up next button that never wraps its label, clearer daily goal ring and quest rows, compact phone layout.

@@ -619,30 +619,34 @@ function renderLesson() {
   if (L.phase === 'done') return renderResults();
   const q = currentQ();
   // Placement can add a block per level, so measure it against the longest possible check.
-  const progress = (L.i / (L.mode === 'placement' ? SKILLS.filter((s) => s.placement).length : L.qs.length)) * 100;
+  const total = L.mode === 'placement' ? SKILLS.filter((s) => s.placement).length : L.qs.length;
+  const progress = (L.i / total) * 100;
   const isChoice = q.type === 'choice';
   const fb = L.phase === 'feedback';
   const ok = L.lastOk;
   const shownAnswer = isChoice ? q.answer : (q.pre ? q.pre + (q.pre === '$' ? '' : ' ') : '') + (q.answerText || (q.pre === '$' && !Number.isInteger(q.answer) ? q.answer.toFixed(2) : fmt(q.answer))) + (q.unit ? (q.unit === '°' ? '' : ' ') + q.unit : '');
 
-  const left = `<div class="qleft">
-    <div class="qhead">${companion("avatar")}<div class="grow"><div class="qtag">${h(q.tag || skillById(q.skill)?.title || L.title)}${q.retry ? ' · try again' : ''}</div>
-      <div class="qtext">${q.prompt}${q.big ? `<span class="big">${q.big}</span>` : ''}</div></div></div>
+  const left = `<div class="qleft card">
+    <div class="qhead">${companion("avatar")}<span class="qtag">${h(q.tag || skillById(q.skill)?.title || L.title)}</span>${q.retry ? '<span class="chip mid">Try again</span>' : ''}</div>
+    <div class="qtext">${q.prompt}${q.big ? `<span class="big">${q.big}</span>` : ''}</div>
     ${q.visual ? `<div class="qvisual">${q.visual}</div>` : ''}
-    ${L.showHint && !fb ? `<div class="hint">💡 ${q.hint}</div>` : ''}
+    ${L.showHint && !fb ? `<div class="hint"><b>💡 Hint</b> ${q.hint}</div>` : ''}
   </div>`;
-  const right = `<div class="qright">${isChoice
+  const right = `<div class="qright card">${isChoice
     ? `<div class="choices">${q.choices.map((c) => `<button class="choice ${L.sel === c ? 'sel' : ''} ${fb && c === q.answer ? 'right' : ''} ${fb && !ok && L.sel === c ? 'wrong' : ''}" data-choice="${h(c)}">${c}</button>`).join('')}</div>`
     : `<div class="answer-row">${q.pre ? `<span class="unit-label">${q.pre}</span>` : ''}<div class="answer-box ${fb ? '' : 'focus'}" style="${fb ? `border-color:${ok ? 'var(--good)' : 'var(--bad)'}` : ''}">${h(L.input)}${fb ? '' : '<span class="caret"></span>'}</div>${q.unit ? `<span class="unit-label">${q.unit}</span>` : ''}</div><div style="${fb ? 'opacity:.35;pointer-events:none' : ''}">${keypadKeys(q)}</div>`}</div>`;
 
   const foot = fb
-    ? `<div class="lesson-foot ${ok ? 'good' : 'bad'}"><div class="feedback"><h3>${ok ? '✓ ' + L.praise : '✗ ' + L.praise}</h3>
-        ${ok ? (q.explainOnRight ? `<div class="explain">${q.explain}</div>` : '') : `<div class="explain"><b>Answer: ${shownAnswer}</b><br>${q.explain || ''}</div>`}</div>
-        <button class="btn ${ok ? 'good' : 'bad'}" id="cont">Continue</button></div>`
-    : `<div class="lesson-foot">${q.hint ? `<button class="hintbtn" id="hint">💡 Hint</button>` : ''}<div class="grow"></div><button class="btn" id="check" ${(isChoice ? L.sel == null : L.input === '') ? 'disabled' : ''}>Check</button></div>`;
+    ? `<div class="lesson-foot ${ok ? 'good' : 'bad'}"><div class="foot-in">
+        <span class="fb-icon">${ok ? '✓' : '✗'}</span>
+        <div class="feedback"><h3>${h(L.praise)}</h3>
+        ${ok ? (q.explainOnRight ? `<div class="explain">${q.explain}</div>` : '') : `<div class="explain"><div class="fb-answer">Answer: <b>${shownAnswer}</b></div>${q.explain || ''}</div>`}</div>
+        <button class="btn ${ok ? 'good' : 'bad'} foot-btn" id="cont">Continue</button></div></div>`
+    : `<div class="lesson-foot"><div class="foot-in">${q.hint ? `<button class="btn ghost sm hintbtn" id="hint" ${L.showHint ? 'disabled' : ''}>💡 Hint</button>` : ''}<div class="grow"></div><button class="btn foot-btn" id="check" ${(isChoice ? L.sel == null : L.input === '') ? 'disabled' : ''}>Check</button></div></div>`;
 
   $app.innerHTML = `<div class="lesson">
-    <div class="lesson-top"><button class="x" id="quit" aria-label="Quit">✕</button><div class="bar"><i style="width:${progress}%"></i></div><div class="combo" id="combo">${L.combo >= 2 ? `🔥 ×${L.combo}` : ''}</div></div>
+    <div class="lesson-top"><button class="x" id="quit" aria-label="Quit">✕</button><div class="bar"><i style="width:${progress}%"></i></div>
+      ${L.mode === 'placement' ? '' : `<span class="lcount">${Math.min(L.i + 1, total)} / ${total}</span>`}<span class="combo" id="combo">${L.combo >= 2 ? `🔥 ×${L.combo}` : ''}</span></div>
     <div class="qarea">${left}${right}</div>
     ${foot}
   </div>`;
@@ -803,21 +807,36 @@ function renderResults() {
   const headline = L.mode === 'placement' ? 'Sound check complete!' : pct === 100 ? 'Perfect performance!' : pct >= 80 ? 'Great show!' : pct >= 50 ? 'Good practice!' : 'Thanks for practising!';
   const sub = L.mode === 'placement' ? `You’re starting in ${UNITS.find((u) => u.id === r.startUnit).title}. Skills you already know have stars, and anything you missed is first in line.`
     : r.levelUp ? `${skillById(L.arg).title} is now ${'⭐'.repeat(r.levelUp)}${r.levelUp === 3 ? ': mastered!' : ''}`
-    : L.mode === 'skill' && pct < 80 ? 'Get 80% or more to earn the next star. Try again when you’re ready.' : 'Every bit of practice counts.';
-  $app.innerHTML = `<main class="screen full" style="max-width:640px"><div class="center stack" style="margin-top:3vh">
-    ${companion("result-miku")}
-    <h1>${headline}</h1>
-    <p class="muted" style="font-size:20px">${h(sub)}</p>
-    <div class="stats"><div class="stat"><b>${L.correct}/${L.total}</b><span>Correct</span></div><div class="stat"><b>+${r.xp}</b><span>XP</span></div><div class="stat"><b>+${r.notes}🎵</b><span>Notes</span></div></div>
-    ${r.goal ? `<div class="card"><b>🔥 Daily goal reached!</b> Streak: ${store.get().streak.count} day${store.get().streak.count > 1 ? 's' : ''}. +20 🎵</div>` : ''}
-    ${r.rankUp ? `<div class="card"><b>⭐ Rank up!</b> You’re now rank ${game.rankInfo(store.get().xp).rank}.</div>` : ''}
-    ${r.quests.map((q) => `<div class="card">🎯 Quest complete: <b>${h(q.text)}</b> +${q.reward} 🎵</div>`).join('')}
-    ${(r.unlocked || []).map((u) => `<div class="card row">${u.kind === 'char' ? characterImg(u.item, 'mini-char') : '<span style="font-size:44px">🎶</span>'}<div class="grow" style="text-align:left"><h3>New ${u.kind === 'char' ? 'character' : 'song'} unlocked: ${h(u.item.name)}</h3><div class="small muted">Find it in Rewards.</div></div></div>`).join('')}
-    ${r.sticker ? `<div class="card"><div class="sticker-reveal">${r.sticker.e}</div><h3>New sticker: ${h(r.sticker.name)}</h3><div class="small" style="color:${game.RARITY_COLOUR[r.sticker.rarity]};font-weight:800;text-transform:uppercase">${r.sticker.rarity}</div></div>` : ''}
+    : L.mode === 'skill' && pct < 80 ? 'Get 80% or more to earn the next star. Try again when you’re ready.' : pct === 100 ? 'Every single one right. Brilliant work!' : pct >= 80 ? 'Strong work. Keep it up!' : 'Every bit of practice counts.';
+  const mins = Math.floor(r.seconds / 60), secs = String(Math.round(r.seconds % 60)).padStart(2, '0');
+  const st = store.get();
+  const row = (icon, title, sub = '', cls = '') => `<div class="res-row ${cls}"><span class="res-ic">${icon}</span><div class="grow"><div class="res-title">${title}</div>${sub ? `<div class="small muted">${sub}</div>` : ''}</div></div>`;
+  const earned = [
+    r.goal ? row('🔥', 'Daily goal reached!', `Streak: ${st.streak.count} day${st.streak.count > 1 ? 's' : ''} · +20 🎵`) : '',
+    r.rankUp ? row('⭐', 'Rank up!', `You’re now rank ${game.rankInfo(st.xp).rank}`) : '',
+    ...r.quests.map((q) => row('🎯', `Quest complete: ${h(q.text)}`, `+${q.reward} 🎵`)),
+    ...(r.unlocked || []).map((u) => row(u.kind === 'char' ? characterImg(u.item, 'res-char') : '🎶', `New ${u.kind === 'char' ? 'character' : 'song'}: ${h(u.item.name)}`, 'Find it in Rewards')),
+    r.sticker ? row(`<span class="sticker-reveal">${r.sticker.e}</span>`, `New sticker: ${h(r.sticker.name)}`, `<span style="color:${game.RARITY_COLOUR[r.sticker.rarity]};font-weight:800;text-transform:uppercase">${r.sticker.rarity}</span>`, 'res-sticker') : '',
+  ].filter(Boolean);
+  $app.innerHTML = `<main class="screen full results">
+    <div class="res-hero">
+      ${companion('result-miku')}
+      <h1>${headline}</h1>
+      <p class="muted">${h(sub)}</p>
+    </div>
+    <div class="res-stats">
+      <div class="card rstat"><span>✅</span><b>${L.correct}/${L.total}</b><small>Correct</small></div>
+      <div class="card rstat"><span>⚡</span><b>+${r.xp}</b><small>XP</small></div>
+      <div class="card rstat"><span>🎵</span><b>+${r.notes}</b><small>Notes</small></div>
+      <div class="card rstat"><span>⏱</span><b>${mins}:${secs}</b><small>Time</small></div>
+    </div>
+    ${earned.length ? `<div class="card res-list">${earned.join('')}</div>` : ''}
     ${L.mode === 'warmup' ? blasterCard(L) : ''}
-    <button class="btn ${L.mode === 'warmup' && r.played == null ? 'ghost' : ''} wide" id="done">Continue</button>
-    ${L.mode === 'skill' && pct < 80 ? `<button class="btn ghost wide" id="again">Try again</button>` : ''}
-  </div></main>`;
+    <div class="res-btns">
+      ${L.mode === 'skill' && pct < 80 ? `<button class="btn ghost" id="again">Try again</button>` : ''}
+      <button class="btn ${L.mode === 'warmup' && r.played == null ? 'ghost' : ''}" id="done">Continue</button>
+    </div>
+  </main>`;
   if (r.sticker && r.played == null) setTimeout(() => sfx.unlock(), 500);
   document.getElementById('done').onclick = () => { songs.stop(); lesson = null; tab = 'learn'; render(); window.scrollTo(0, 0); };
   const again = document.getElementById('again');
@@ -836,10 +855,10 @@ function renderResults() {
 // One game of Star Blaster per warm-up, with a megabomb per fact right first time.
 function blasterCard(L) {
   const r = L.res, best = store.get().arcade.best;
-  if (r.played != null) return `<div class="card blaster"><h3>🚀 Star Blaster</h3><div class="small">You scored <b>${r.played}</b> · High score <b>${best}</b></div><div class="small">Do another Fact warm-up to play again.</div></div>`;
-  return `<div class="card blaster stack"><h3>🚀 Star Blaster unlocked!</h3>
-    <div class="small">You earned <b>${L.correct} megabomb${L.correct === 1 ? '' : 's'}</b>, one for each fact you got right first time.${best ? ` High score: <b>${best}</b>.` : ''}</div>
-    <button class="btn pink wide" id="blast">Play Star Blaster</button></div>`;
+  if (r.played != null) return `<div class="card blaster"><span class="blaster-ic">🚀</span><div class="grow"><h3>Star Blaster</h3><div class="small">You scored <b>${r.played}</b> · High score <b>${best}</b>. Do another Fact warm-up to play again.</div></div></div>`;
+  return `<div class="card blaster"><span class="blaster-ic">🚀</span><div class="grow"><h3>Star Blaster unlocked!</h3>
+    <div class="small">You earned <b>${L.correct} megabomb${L.correct === 1 ? '' : 's'}</b>, one for each fact you got right first time.${best ? ` High score: <b>${best}</b>.` : ''}</div></div>
+    <button class="btn pink" id="blast">Play ▶</button></div>`;
 }
 
 // Hardware keyboard support (Magic Keyboard / Smart Keyboard)
