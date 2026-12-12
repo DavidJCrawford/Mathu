@@ -25,6 +25,7 @@ function blank() {
     startUnit: null,       // where the placement check put her, e.g. 'y6'
     settings: { sound: true, music: false },
     parent: { pin: null },
+    lessons: 0,            // lessons finished, ever (unlocks characters)
     history: [],           // recent lessons { at, skill, correct, total, seconds }
   };
 }

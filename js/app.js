@@ -7,10 +7,9 @@ import { SKILLS, UNITS, skillById } from './skills.js';
 import { genFact, recordFact, factScore } from './facts.js';
 import { parseAnswer, near, pick, fmt } from './util.js';
 import * as songs from './songs.js';
-import { CHARACTERS, characterSVG } from './characters.js';
+import { CHARACTERS, characterImg } from './characters.js';
 
 const $app = document.getElementById('app');
-const MIKU = 'assets/miku.jpg';
 let tab = 'learn';
 let lesson = null;   // active lesson state
 let parentUnlocked = false;
@@ -73,7 +72,7 @@ function topbar() {
   const lv = game.levelInfo(p.xp);
   const streakOn = p.streak.last === store.today();
   return `<div class="topbar">
-    <div class="brand"><img class="logo" src="${MIKU}" alt=""><span>Math<b>u</b></span></div>
+    <div class="brand"><img class="logo" src="${CHARACTERS[0].face}" alt=""><span>Math<b>u</b></span></div>
     <div class="grow"></div>
     <span class="pill streak ${streakOn ? 'on' : ''}" title="Day streak">🔥 ${p.streak.count}</span>
     <span class="pill notes" title="Music notes">🎵 ${p.notes}</span>
@@ -110,9 +109,9 @@ function renderWelcome() {
   applyTheme();
   $app.innerHTML = `<main class="screen full" style="max-width:640px">
     <div class="center stack" style="margin-top:4vh">
-      <img class="result-miku" src="${MIKU}" alt="Miku">
+      ${characterImg(CHARACTERS[0], 'result-miku')}
       <h1>Kia ora! Welcome to Math<span style="color:var(--accent)">u</span></h1>
-      <p class="muted" style="font-size:20px">Practise maths for Year 7, Year 8 and high school.<br>Earn music notes, keep a streak and collect stickers.</p>
+      <p class="muted" style="font-size:20px">Practise maths from Year 5 up to high school.<br>Earn music notes, keep a streak and collect stickers.</p>
       <div class="card stack" style="text-align:left">
         <h3>What should I call you?</h3>
         <input id="nm" class="field" maxlength="20" placeholder="Your name" autocomplete="off">
@@ -185,7 +184,7 @@ function renderLearn() {
   }).join('');
 
   return `<div class="hero">
-    <div class="card greet"><img class="miku" src="${MIKU}" alt="">
+    <div class="card greet">${companion('miku')}
       <div class="stack" style="flex:1"><h2>Hi ${h(p.name)}!</h2><div class="bubble">${h(msg)}</div>
       <div><button class="btn" data-act="skill" data-arg="${next}">▶ Continue: ${h(skillById(next).title)}</button></div></div>
     </div>
@@ -238,7 +237,7 @@ function renderCollection() {
   const seg = (id, label) => `<button class="${rewardTab === id ? 'on' : ''}" data-act="rtab" data-arg="${id}">${label}</button>`;
   // Pick up anything earned outside a lesson (for example a streak that grew overnight).
   const fresh = game.claimMilestones([['char', CHARACTERS], ['song', songs.SONGS]]);
-  if (fresh.length) setTimeout(() => { sfx.unlock(); toast(`New ${fresh[0].kind === 'char' ? 'character' : 'song'} unlocked: ${fresh[0].item.name}!`); }, 300);
+  if (fresh.length) setTimeout(() => { sfx.unlock(); toast(`New ${fresh[0].kind === 'char' ? 'character' : 'song'} unlocked: ${fresh[0].item.name}${fresh.length > 1 ? ` and ${fresh.length - 1} more` : ''}!`); }, 300);
   const body = { stickers: rewardStickers, characters: rewardCharacters, songs: rewardSongs, themes: rewardThemes }[rewardTab]();
   return `<div class="row" style="margin-bottom:12px"><h1 class="grow">Rewards</h1></div>
   <div class="seg" style="margin-bottom:16px">${seg('stickers', '🎀 Stickers')}${seg('characters', '🧑‍🎤 Characters')}${seg('songs', '🎶 Songs')}${seg('themes', '🎨 Themes')}</div>
@@ -267,21 +266,33 @@ function rewardStickers() {
 function rewardCharacters() {
   const p = store.get();
   const st = game.stats();
-  return `<p class="muted">Pick a stage partner to cheer you on in every lesson. Unlock more by earning stars, keeping your streak and levelling up.</p>
+  return `<p class="muted">Meet the Starlight Crew. Pick a stage partner to cheer you on in every lesson, and tap a portrait to read their story. Finish lessons to unlock the next one.</p>
   <div class="chars">${CHARACTERS.map((c) => {
     const got = c.unlock.free || game.owned('char', c.id);
-    const on = (p.equipped.char || 'miku') === c.id;
-    const u = game.unlockState(c, st);
-    return `<div class="card char ${got ? '' : 'locked'}">${characterSVG(c, 'char-art')}
-      <h3>${got ? h(c.name) : '???'}</h3><div class="small muted">${got ? h(c.blurb) : 'Locked'}</div>
+    const on = p.equipped.char === c.id;
+    return `<div class="card char ${got ? '' : 'locked'}">
+      ${got ? `<button class="char-open" data-act="charinfo" data-arg="${c.id}" aria-label="About ${h(c.name)}">${characterImg(c, 'char-art')}</button>` : characterImg(c, 'char-art')}
+      <h3>${got ? h(c.name) : '???'}</h3><div class="small muted">${got ? h(c.role) : 'Locked'}</div>
       ${on ? '<span class="chip good" style="margin-top:8px">Your partner</span>'
         : got ? `<button class="btn ghost" style="margin-top:8px;min-height:44px" data-act="equipchar" data-arg="${c.id}">Choose</button>`
-        : u.buy ? `<button class="btn" style="margin-top:8px;min-height:44px" data-act="buychar" data-arg="${c.id}">🎵 ${u.buy}</button>` : lockInfo(u)}
+        : lockInfo(game.unlockState(c, st))}
     </div>`;
   }).join('')}</div>`;
 }
+ACTIONS.charinfo = (id) => {
+  const c = CHARACTERS.find((x) => x.id === id);
+  const on = store.get().equipped.char === id;
+  modal(`<div class="center stack"><img class="char-full" src="${c.art}" alt="${h(c.name)}">
+    <h2>${h(c.name)}</h2><span class="chip">${h(c.role)}</span>
+    <p style="text-align:left">${h(c.story)}</p>
+    ${on ? '' : '<button class="btn wide" data-m="pick">Make my partner</button>'}
+    <button class="btn ghost wide" data-m="ok">Close</button></div>`, (el, close) => {
+    el.querySelector('[data-m=ok]').onclick = close;
+    const pick = el.querySelector('[data-m=pick]');
+    if (pick) pick.onclick = () => { close(); ACTIONS.equipchar(id); };
+  });
+};
 ACTIONS.equipchar = (id) => { store.get().equipped.char = id; store.save(); sfx.unlock(); render(); };
-ACTIONS.buychar = (id) => buyItem('char', CHARACTERS.find((c) => c.id === id), () => { store.get().equipped.char = id; });
 
 function rewardSongs() {
   const p = store.get();
@@ -358,7 +369,7 @@ function renderProfile() {
   const lv = game.levelInfo(p.xp);
   const totalAns = Object.values(p.days).reduce((a, d) => a + d.answered, 0);
   const totalOk = Object.values(p.days).reduce((a, d) => a + d.correct, 0);
-  return `<div class="card row" style="margin-bottom:16px"><img src="${MIKU}" style="width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:50% 10%;border:4px solid var(--accent)">
+  return `<div class="card row" style="margin-bottom:16px">${companion('mini-char')}
     <div class="grow"><h1>${h(p.name)}</h1><div class="muted">Level ${lv.level} · ${p.xp} XP total</div>
     <div class="bar" style="margin-top:8px"><i style="width:${(lv.into / lv.need) * 100}%"></i></div><div class="small muted" style="margin-top:4px">${lv.need - lv.into} XP to level ${lv.level + 1}</div></div></div>
   <div class="stats" style="margin-bottom:16px">
@@ -687,6 +698,7 @@ function finish() {
 
   // Sticker drop: always on a star level-up or a perfect lesson, else 40% when she got at least half right.
   if (L.mode !== 'placement' && (res.levelUp || pct === 1 || (pct >= 0.5 && Math.random() < 0.4))) res.sticker = game.rollSticker(res.levelUp ? 0.1 : 0);
+  p.lessons += 1;
   p.history.unshift({ at: new Date().toISOString(), mode: L.mode, skill: L.arg || null, correct: L.correct, total: n, seconds });
   p.history = p.history.slice(0, 100);
   store.save();
@@ -715,7 +727,7 @@ function renderResults() {
     ${r.goal ? `<div class="card"><b>🔥 Daily goal reached!</b> Streak: ${store.get().streak.count} day${store.get().streak.count > 1 ? 's' : ''}. +20 🎵</div>` : ''}
     ${r.lvlUp ? `<div class="card"><b>⭐ Level up!</b> You’re now level ${game.levelInfo(store.get().xp).level}.</div>` : ''}
     ${r.quests.map((q) => `<div class="card">🎯 Quest complete: <b>${h(q.text)}</b> +${q.reward} 🎵</div>`).join('')}
-    ${(r.unlocked || []).map((u) => `<div class="card row">${u.kind === 'char' ? characterSVG(u.item, 'mini-char') : '<span style="font-size:44px">🎶</span>'}<div class="grow" style="text-align:left"><h3>New ${u.kind === 'char' ? 'character' : 'song'} unlocked: ${h(u.item.name)}</h3><div class="small muted">Find it in Rewards.</div></div></div>`).join('')}
+    ${(r.unlocked || []).map((u) => `<div class="card row">${u.kind === 'char' ? characterImg(u.item, 'mini-char') : '<span style="font-size:44px">🎶</span>'}<div class="grow" style="text-align:left"><h3>New ${u.kind === 'char' ? 'character' : 'song'} unlocked: ${h(u.item.name)}</h3><div class="small muted">Find it in Rewards.</div></div></div>`).join('')}
     ${r.sticker ? `<div class="card"><div class="sticker-reveal">${r.sticker.e}</div><h3>New sticker: ${h(r.sticker.name)}</h3><div class="small" style="color:${game.RARITY_COLOUR[r.sticker.rarity]};font-weight:800;text-transform:uppercase">${r.sticker.rarity}</div></div>` : ''}
     <button class="btn wide" id="done">Continue</button>
     ${L.mode === 'skill' && pct < 80 ? `<button class="btn ghost wide" id="again">Try again</button>` : ''}
@@ -745,8 +757,8 @@ document.addEventListener('keydown', (e) => {
 });
 
 function companion(cls) {
-  const id = store.get()?.equipped?.char || 'miku';
-  return characterSVG(CHARACTERS.find((c) => c.id === id) || CHARACTERS[0], cls);
+  const id = store.get()?.equipped?.char;
+  return characterImg(CHARACTERS.find((c) => c.id === id) || CHARACTERS[0], cls);
 }
 
 function credit() {

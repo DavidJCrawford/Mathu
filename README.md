@@ -6,7 +6,7 @@ A maths practice web app for NZ Years 5–9, built for an iPad or Chromebook, wi
 
 - **102 skills in 5 sections:** Year 5, Year 6, Year 7, Year 8 and High School Ready (a Year 9 preview). They follow the refreshed NZ Curriculum (Te Mātaiaho, Mathematics and statistics).
 - **Fresh questions every time:** questions are generated, not stored. Every question has a hint and a worked explanation.
-- **Duolingo-style motivation:** XP, a daily goal, streaks with freezes, daily quests, and Rewards: 48 stickers, 12 characters, 12 original chiptune songs and 10 colour themes.
+- **Duolingo-style motivation:** XP, a daily goal, streaks with freezes, daily quests, and Rewards: 48 stickers, 10 characters (the Starlight Crew), 12 original chiptune songs and 10 colour themes.
 - **Learning features:**
   - a placement check that starts at Year 5 and moves up a year at a time
   - spaced review
@@ -42,4 +42,4 @@ To see a sample question from every skill, open `tests/gallery.html` (add `?visu
 
 ## Credits
 
-Hatsune Miku art © Crypton Future Media, INC. ([piapro.net](https://piapro.net)). Used as non-commercial fan content under the Piapro Character License. The other characters and all songs are original to Mathu. Mathu is a personal learning project and is not affiliated with Crypton.
+Hatsune Miku art © Crypton Future Media, INC. ([piapro.net](https://piapro.net)). Used as non-commercial fan content under the Piapro Character License. The other nine characters are original, from art supplied by the family, and all songs are original to Mathu. Mathu is a personal learning project and is not affiliated with Crypton.

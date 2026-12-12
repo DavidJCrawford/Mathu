@@ -182,7 +182,7 @@ export function stats() {
   const p = store.get();
   const stars = Object.values(p.skills).reduce((a, sk) => a + (sk.level || 0), 0);
   const year = UNITS.some((u) => SKILLS.filter((s) => s.unit === u.id).every((s) => (p.skills[s.id]?.level || 0) >= 2)); // ★★ on every skill in a year (placement alone can't do it)
-  return { stars, streak: p.streak.best, level: levelInfo(p.xp).level, lessons: p.history.length, year };
+  return { stars, streak: p.streak.best, level: levelInfo(p.xp).level, lessons: p.lessons, year };
 }
 
 export function owned(kind, id) {

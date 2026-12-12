@@ -70,6 +70,20 @@ for (const u of UNITS) { const n = SKILLS.filter((s) => s.unit === u.id && s.pla
   for (const [ok, msg] of checks) if (!ok) fail('placement', 0, msg);
 }
 
+// Characters: Miku first, then boy/girl alternating, unlocking in order by lessons, with art on disk.
+{
+  const { CHARACTERS } = await import('../js/characters.js');
+  const { existsSync } = await import('node:fs');
+  const BOYS = new Set(['haru', 'kenji', 'ryo', 'jun', 'dex']);
+  if (CHARACTERS.length !== 10 || CHARACTERS[0].id !== 'miku' || !CHARACTERS[0].unlock.free) fail('characters', 0, 'expected Miku first and 10 in all');
+  CHARACTERS.slice(1).forEach((c, i) => {
+    if (BOYS.has(c.id) !== (i % 2 === 0)) fail('characters', 0, `${c.id} breaks the boy/girl order`);
+    const prev = CHARACTERS[i].unlock.lessons || 0;
+    if (!(c.unlock.lessons > prev)) fail('characters', 0, `${c.id} does not unlock after ${CHARACTERS[i].id}`);
+  });
+  for (const c of CHARACTERS) for (const f of [c.face, c.art]) if (!existsSync(new URL(`../${f}`, import.meta.url))) fail('characters', 0, `missing ${f}`);
+}
+
 const per = Object.fromEntries(UNITS.map((u) => [u.title, SKILLS.filter((s) => s.unit === u.id).length]));
 console.log(`${SKILLS.length} skills`, per);
 console.log(`${total} questions generated, ${failures} failures`);

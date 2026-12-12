@@ -1,62 +1,52 @@
-// Companion characters. Miku uses the supplied art; the rest are original chibi designs drawn in SVG.
-// The equipped companion appears beside every question and on the results screen.
+// Companion characters: the Starlight Crew of Lumina City.
+// Each has a square face portrait (cards, beside questions) and full-length art (the profile view).
+// After Miku they alternate boy, girl, boy… and unlock in that order as she finishes lessons.
+
+const art = (id) => ({ face: `assets/chars/${id}-face.webp`, art: `assets/chars/${id}.webp` });
 
 export const CHARACTERS = [
-  { id: 'miku', name: 'Miku', blurb: 'Your first stage partner.', image: 'assets/miku.jpg', unlock: { free: true } },
-  { id: 'nova', name: 'Nova', blurb: 'Loves star charts and big numbers.', hair: '#ff8fc8', shade: '#e0609f', eyes: '#c2185b', style: 'buns', acc: 'star', unlock: { stars: 5 } },
-  { id: 'riff', name: 'Riff', blurb: 'Plays guitar, counts in fours.', hair: '#ff9f43', shade: '#e07b1a', eyes: '#7a3e00', style: 'spiky', acc: 'headphones', unlock: { lessons: 8 } },
-  { id: 'lumi', name: 'Lumi', blurb: 'Calm, clever and great at fractions.', hair: '#b79cff', shade: '#8f6ff0', eyes: '#5b3fc4', style: 'bob', acc: 'flower', unlock: { price: 150 } },
-  { id: 'bea', name: 'Bea', blurb: 'Never misses a practice day.', hair: '#ffd34d', shade: '#e9b400', eyes: '#2f7d32', style: 'pony', acc: 'bow', unlock: { streak: 3 } },
-  { id: 'tempo', name: 'Tempo', blurb: 'Keeps the beat and the pattern.', hair: '#5fd38d', shade: '#2fae66', eyes: '#1b5e20', style: 'twin', acc: 'cat', unlock: { stars: 20 } },
-  { id: 'kai', name: 'Kai', blurb: 'Draws maps and measures everything.', hair: '#3b4a6b', shade: '#28324a', eyes: '#1e88e5', style: 'short', acc: 'headphones', unlock: { level: 5 } },
-  { id: 'melo', name: 'Melo', blurb: 'Writes songs about equations.', hair: '#ff6b6b', shade: '#e04848', eyes: '#8e1b1b', style: 'twin', acc: 'bow', unlock: { price: 250 } },
-  { id: 'sora', name: 'Sora', blurb: 'Head in the clouds, feet on the number line.', hair: '#7fd0ff', shade: '#3fb0f0', eyes: '#0d47a1', style: 'pony', acc: 'star', unlock: { stars: 40 } },
-  { id: 'pixel', name: 'Pixel', blurb: 'Speaks fluent binary.', hair: '#ff4fd8', shade: '#d61fb3', eyes: '#00bfa5', style: 'short', acc: 'cat', unlock: { streak: 7 } },
-  { id: 'echo', name: 'Echo', blurb: 'Repeats what works. Changes what doesn’t.', hair: '#d9e2ec', shade: '#aebccb', eyes: '#39c5bb', style: 'bob', acc: 'crown', unlock: { stars: 75 } },
-  { id: 'aria', name: 'Aria', blurb: 'The headline act. Earned, not bought.', hair: '#39c5bb', shade: '#1f9e95', eyes: '#e12885', style: 'twin', acc: 'crown', unlock: { year: true } },
+  {
+    id: 'miku', name: 'Miku', role: 'Lead singer', ...art('miku'), unlock: { free: true },
+    story: 'The headliner of the Starlight Stage in Lumina City. She started the Starlight Crew to find friends who love a good beat and a good challenge. To Miku, a hard problem is just a song you haven’t learned yet.',
+  },
+  {
+    id: 'haru', name: 'Haru', role: 'Sound engineer', ...art('haru'), unlock: { lessons: 3 },
+    story: 'Miku’s oldest friend, who built the headset she wears on stage. He tunes every speaker in Lumina by counting beats in fractions. Quiet, kind and always the first to help pack up after a show.',
+  },
+  {
+    id: 'yuki', name: 'Yuki', role: 'Harmony singer', ...art('yuki'), unlock: { lessons: 8 },
+    story: 'A shy singer from the snowy north who writes harmonies as neat as a times table. Haru heard her singing on a frozen pier and invited her to Lumina. Her crystal hairclip was a welcome present from Lyra.',
+  },
+  {
+    id: 'kenji', name: 'Kenji', role: 'Guitarist', ...art('kenji'), unlock: { lessons: 15 },
+    story: 'Loud, fast and always first on stage. He is Suki’s big brother, and he has been trying to beat Miku’s rhythm-game high score since they were six. He hasn’t managed it yet, but he never gives up.',
+  },
+  {
+    id: 'suki', name: 'Suki', role: 'Dancer', ...art('suki'), unlock: { lessons: 25 },
+    story: 'Kenji’s little sister and the best dancer in the crew. She counts every routine in eights and can spot a pattern before anyone else. She is also the only one who can get Kenji to turn his amp down.',
+  },
+  {
+    id: 'ryo', name: 'Ryo', role: 'Rival singer', ...art('ryo'), unlock: { lessons: 40 },
+    story: 'Lead singer of Midnight Echo, the other big band in Lumina. His sing-off with Miku ended in an exact tie, so now the two bands play together. He still keeps score, just in case.',
+  },
+  {
+    id: 'lyra', name: 'Lyra', role: 'Songwriter', ...art('lyra'), unlock: { lessons: 60 },
+    story: 'The crew’s calm songwriter, who checks every lyric twice, the same way you check an answer. She made Yuki’s crystal hairclip, and she keeps a close eye on her little sister, Zuzu.',
+  },
+  {
+    id: 'jun', name: 'Jun', role: 'Light-show coder', ...art('jun'), unlock: { lessons: 85 },
+    story: 'Ryo’s best friend from Midnight Echo. He programs the crew’s hologram light shows, plotting every beam on a coordinate grid. When the lights glitch mid-song, Jun has them fixed before the chorus.',
+  },
+  {
+    id: 'zuzu', name: 'Zuzu', role: 'Hype captain', ...art('zuzu'), unlock: { lessons: 115 },
+    story: 'Lyra’s little sister, with twice the energy and half the patience. She gets the whole crowd jumping and invents a new dance move every week. Suki is teaching her to count her steps.',
+  },
+  {
+    id: 'dex', name: 'Dex', role: 'Mystery DJ', ...art('dex'), unlock: { lessons: 150 },
+    story: 'For months, someone posted brilliant remixes of the crew’s songs without a name. It turned out to be Dex, Haru’s cousin, who was too nervous to say hello. Now he mixes every Starlight show live.',
+  },
 ];
 
-const SKIN = '#ffe6d5';
-
-function hairBack(c) {
-  const f = `fill="${c.hair}"`;
-  switch (c.style) {
-    case 'twin': return `<rect x="4" y="34" width="20" height="60" rx="10" ${f}/><rect x="76" y="34" width="20" height="60" rx="10" ${f}/><circle cx="50" cy="48" r="38" ${f}/>`;
-    case 'buns': return `<circle cx="20" cy="20" r="14" ${f}/><circle cx="80" cy="20" r="14" ${f}/><circle cx="50" cy="48" r="38" ${f}/>`;
-    case 'pony': return `<path d="M78 40 Q100 60 86 92 Q80 70 70 56 Z" ${f}/><circle cx="50" cy="48" r="38" ${f}/>`;
-    case 'bob': return `<path d="M12 50 Q12 10 50 10 Q88 10 88 50 L88 78 Q70 84 50 84 Q30 84 12 78 Z" ${f}/>`;
-    case 'spiky': return `<path d="M14 52 L8 30 L24 34 L22 12 L38 24 L50 6 L62 24 L78 12 L76 34 L92 30 L86 52 Z" ${f}/><circle cx="50" cy="48" r="36" ${f}/>`;
-    default: return `<circle cx="50" cy="46" r="37" ${f}/>`;
-  }
-}
-
-function bangs(c) {
-  return `<path d="M16 48 Q18 16 50 14 Q82 16 84 48 L76 40 L70 50 L62 36 L54 48 L46 34 L38 48 L30 38 L24 50 Z" fill="${c.hair}"/>
-    <path d="M30 38 L38 48 M62 36 L54 48" stroke="${c.shade}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-}
-
-function accessory(c) {
-  switch (c.acc) {
-    case 'headphones': return `<path d="M14 54 Q14 12 50 12 Q86 12 86 54" stroke="#2b3036" stroke-width="5" fill="none"/><rect x="6" y="48" width="14" height="22" rx="6" fill="#e12885"/><rect x="80" y="48" width="14" height="22" rx="6" fill="#e12885"/>`;
-    case 'bow': return `<path d="M62 16 L76 8 L76 26 Z M62 16 L50 6 L50 26 Z" fill="#e12885"/><circle cx="62" cy="16" r="4" fill="#ff8fc8"/>`;
-    case 'star': return `<path d="M70 10 L73.5 18 L82 18.5 L75.5 24 L78 32 L70 27.5 L62 32 L64.5 24 L58 18.5 L66.5 18 Z" fill="#ffd34d" stroke="#e9a400" stroke-width="1.5"/>`;
-    case 'flower': return `<g transform="translate(70 18)">${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-7" rx="4.5" ry="7" fill="#fff" transform="rotate(${a})"/>`).join('')}<circle r="4" fill="#ffd34d"/></g>`;
-    case 'cat': return `<path d="M18 26 L22 2 L38 16 Z M82 26 L78 2 L62 16 Z" fill="${c.hair}"/><path d="M23 20 L25 9 L32 15 Z M77 20 L75 9 L68 15 Z" fill="#ffb3c7"/>`;
-    case 'crown': return `<path d="M34 16 L38 2 L46 12 L50 0 L54 12 L62 2 L66 16 Z" fill="#ffd34d" stroke="#e9a400" stroke-width="1.5"/><circle cx="50" cy="10" r="2.5" fill="#e12885"/>`;
-    default: return '';
-  }
-}
-
-export function characterSVG(c, cls = '') {
-  if (c.image) return `<img class="${cls}" src="${c.image}" alt="${c.name}">`;
-  return `<svg class="${cls}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${c.name}" style="background:#fff">
-    ${hairBack(c)}
-    <ellipse cx="50" cy="56" rx="28" ry="27" fill="${SKIN}"/>
-    ${bangs(c)}
-    <ellipse cx="39" cy="60" rx="5.5" ry="7" fill="${c.eyes}"/><ellipse cx="61" cy="60" rx="5.5" ry="7" fill="${c.eyes}"/>
-    <circle cx="41" cy="57" r="2.2" fill="#fff"/><circle cx="63" cy="57" r="2.2" fill="#fff"/>
-    <ellipse cx="31" cy="70" rx="5" ry="3" fill="#ffb3c7" opacity=".7"/><ellipse cx="69" cy="70" rx="5" ry="3" fill="#ffb3c7" opacity=".7"/>
-    <path d="M45 72 Q50 77 55 72" stroke="#7a4a3a" stroke-width="2" fill="none" stroke-linecap="round"/>
-    ${accessory(c)}
-  </svg>`;
+export function characterImg(c, cls = '') {
+  return `<img class="${cls}" src="${c.face}" alt="${c.name}">`;
 }

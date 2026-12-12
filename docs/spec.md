@@ -35,7 +35,7 @@ Not goals:
 | Backup | **Save backup** exports a JSON file through the iOS share sheet ("Save to Files"). **Restore** imports it | Safari can clear website data. Home-screen apps keep separate storage from Safari |
 | Offline | Service worker (network first, cache fallback) and a web app manifest | Works without Wi-Fi once loaded; installable via "Add to Home Screen" |
 | Sound | Web Audio synth chimes and chiptune songs, all made in code. Mute in settings | No audio files or licensing |
-| Art | Attached Hatsune Miku image, credited to Crypton Future Media under the Piapro Character License (non-commercial fan use) | She likes Miku. Credit line on the welcome and profile screens |
+| Art | Hatsune Miku image credited to Crypton Future Media under the Piapro Character License (non-commercial fan use), plus 9 original characters from images supplied by the family. Each has a 256 px face portrait and 640 px full art (WebP, about 490 KB for all 20) in `assets/chars/` | She likes Miku. Credit line on the welcome and profile screens |
 
 ## 4. Content model
 
@@ -174,7 +174,7 @@ The result ("You're starting in Year 7") shows on the results screen and is save
 | **Combo** | Counter after 2 right in a row; chime at every 5 |
 | **Stickers** | 48 original music and stage stickers in 4 rarities (common, rare, epic, legendary). One is guaranteed for a star level-up or a perfect lesson, 40% chance otherwise if she got at least half right. Locked ones can be bought with notes (40 / 90 / 180 / 400) |
 | **Stage themes** | 10 colour themes (Classic Teal free; Sakura, Midnight Live, Citrus Pop, Snow Miku, Ocean Breeze, Lavender Dream, Mint Choc Chip, Sunset Stage, Cherry Pop bought with notes) |
-| **Characters** | 12 stage partners. Miku (the supplied art) is free; 11 original chibi characters are drawn in SVG. Each unlocks by a milestone (stars, streak, level, lessons finished, finishing a whole year) or with notes. The chosen partner appears beside every question and on the results screen |
+| **Characters** | 10 stage partners, the **Starlight Crew** of Lumina City. Miku is free; after her they alternate boy, girl, boy… and unlock in that order by lessons finished (lifetime count, including placement): Haru 3, Yuki 8, Kenji 15, Suki 25, Ryo 40, Lyra 60, Jun 85, Zuzu 115, Dex 150. Each has a role and a short PG backstory that links to the others (siblings Kenji and Suki, sisters Lyra and Zuzu, cousins Haru and Dex, rival band Midnight Echo with Ryo and Jun). Tap an unlocked portrait for full art and story. The chosen partner appears on the home greeting, beside every question, on the profile and on the results screen |
 | **Songs** | 12 original chiptune clips (6–17 s), composed for Mathu and played by a small Web Audio sequencer (square lead, triangle bass, noise drums). Unlocked the same way as characters. The chosen **victory song** plays at the end of each lesson when sound is on |
 | **Unlock rules** | A milestone reward is granted automatically when earned (checked after each lesson and on opening Rewards) and announced on the results screen. Locked items show the target and a progress bar |
 | **Celebrations** | Confetti of music notes, the bouncing stage partner on the results screen, the victory song, sticker spin-in |
@@ -226,7 +226,7 @@ Tone: always encouraging. Wrong answers get messages like "Close! Have a look at
   facts: { 'axb': { seen, wrong, ms } },
   collection: [stickerId | 'theme:id' | 'char:id' | 'song:id'], equipped: { theme, char, song },
   quests: { date, list: [{ kind, text, target, progress, done, reward }] },
-  placementDone, startUnit, settings: { sound }, parent: { pin }, history: [last 100 lessons]
+  placementDone, startUnit, settings: { sound }, parent: { pin }, lessons (lifetime count), history: [last 100 lessons]
 }
 ```
 
@@ -256,4 +256,5 @@ Time on task counts each question's time, capped at 90 s, so idle time is mostly
 
 ## 11. Changelog
 
+- **2026-12-12:** Characters replaced with the Starlight Crew: 10 characters from supplied art, face portraits, profile view with backstory, unlock in boy/girl order by lifetime lessons (new `lessons` counter, since history keeps only the last 100).
 - **2026-12-12:** v1. Research for Years 5–9; 102 skills in 5 year sections (Year 5 to High School Ready); lessons, review, a climbing placement check (Year 5 upwards), fact warm-up, mixed challenge; XP, streaks, quests; Rewards with stickers, characters, songs and themes; parent area; backup and restore; offline PWA; GitHub Pages.
