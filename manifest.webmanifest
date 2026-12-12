@@ -1,6 +1,6 @@
 {
-  "name": "Mathu",
-  "short_name": "Mathu",
+  "name": "MikuMath",
+  "short_name": "MikuMath",
   "description": "Fun, focused maths practice for NZ Years 7–9.",
   "start_url": "./",
   "scope": "./",

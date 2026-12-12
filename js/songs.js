@@ -1,4 +1,4 @@
-// Chiptune player and a set of short original songs, written for Mathu.
+// Chiptune player and a set of short original songs, written for MikuMath.
 // Notation: space-separated tokens. "C5" = note, "C5/3" = note lasting 3 steps, "r" or "r/2" = rest.
 // One step = one eighth note. Drums: one character per step: k kick, s snare, h hat, - rest.
 
@@ -119,7 +119,7 @@ export function play(song, onEnd) {
 // Unlock rules: { price } in music notes, or a milestone: { stars }, { streak }, { rank }, { lessons }, { mastered }.
 export const SONGS = [
   {
-    id: 'hello', name: 'Hello, Mathu!', blurb: 'A bright little opener.', bpm: 150, unlock: { free: true },
+    id: 'hello', name: 'Hello, MikuMath!', blurb: 'A bright little opener.', bpm: 150, unlock: { free: true },
     lead: 'C5 E5 G5 E5 C6/2 G5/2 A5 G5 E5 C5 D5/4 E5 G5 A5 G5 E5/2 C5/2 D5 E5 D5 B4 C5/4',
     bass: 'C3/4 G2/4 A2/4 G2/4',
     drums: 'k-h-s-h-',

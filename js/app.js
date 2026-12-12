@@ -1,4 +1,4 @@
-// Mathu — app shell, screens and lesson runner.
+// MikuMath — app shell, screens and lesson runner.
 import * as store from './store.js';
 import * as game from './game.js';
 import * as learn from './learn.js';
@@ -75,7 +75,7 @@ function topbar() {
   const rk = game.rankInfo(p.xp);
   const streakOn = p.streak.last === store.today();
   return `<div class="topbar">
-    <div class="brand"><img class="logo" src="${CHARACTERS[0].face}" alt=""><span>Math<b>u</b></span></div>
+    <div class="brand"><img class="logo" src="${CHARACTERS[0].face}" alt=""><span><b>Miku</b>Math</span></div>
     <div class="grow"></div>
     <span class="pill streak ${streakOn ? 'on' : ''}" title="Day streak">🔥 ${p.streak.count}</span>
     <span class="pill notes" title="Music notes">🎵 ${p.notes}</span>
@@ -113,9 +113,9 @@ function renderWelcome() {
   $app.innerHTML = `<main class="screen full" style="max-width:640px">
     <div class="center stack" style="margin-top:4vh">
       ${characterImg(CHARACTERS[0], 'result-miku')}
-      <h1>Kia ora! Welcome to Math<span style="color:var(--accent)">u</span></h1>
+      <h1>Kia ora! Welcome to <span style="color:var(--accent)">Miku</span>Math</h1>
       <p class="muted" style="font-size:20px">Practise maths one level at a time, all the way to high school.<br>Earn music notes, keep a streak and collect stickers.</p>
-      ${device.isStandalone() && device.isIOS() ? '<div class="card safety moving"><span class="pf-icon">📲</span><div class="grow"><h3>Moving from Safari?</h3><div class="muted small">Bring your progress with you: choose the Mathu backup you saved.</div></div><button class="btn sm pink" id="restore2">Restore</button></div>' : ''}
+      ${device.isStandalone() && device.isIOS() ? '<div class="card safety moving"><span class="pf-icon">📲</span><div class="grow"><h3>Moving from Safari?</h3><div class="muted small">Bring your progress with you: choose the MikuMath backup you saved.</div></div><button class="btn sm pink" id="restore2">Restore</button></div>' : ''}
       <div class="card stack" style="text-align:left">
         <h3>What should I call you?</h3>
         <input id="nm" class="field" maxlength="20" placeholder="Your name" autocomplete="off">
@@ -512,10 +512,10 @@ function renderProfile() {
     <div class="list-row"><div class="grow"><h3>Backup file ${backupChip()}</h3><div class="muted small">${backupWhen()} Progress saves on this device by itself. A backup file is a copy you can keep, and use to move to another device.</div></div>
       <div class="me-btns"><button class="btn sm" data-act="backup">💾 Save</button><button class="btn ghost sm" data-act="restore">📂 Restore</button></div></div>
     <div class="list-row"><div class="grow"><h3>On this device ${device.isProtected() ? '<span class="chip good">Protected</span>' : device.isProtected() === false ? '<span class="chip mid">Not protected</span>' : ''}</h3><div class="muted small">${device.isProtected()
-      ? 'The browser has agreed not to clear Mathu’s data to free up space.'
-      : device.isStandalone() ? 'The browser may clear Mathu’s data if the device runs very low on space. Keep backups.' : 'The browser may clear Mathu’s data if the device runs low on space or Mathu isn’t used for a while. Installing the app helps.'}</div></div></div>
-    ${device.installMode() ? `<div class="list-row"><div class="grow"><h3>${device.installMode() === 'ios' ? 'Add to Home Screen' : 'Install the app'}</h3><div class="muted small">Opens Mathu like an app, and helps the browser keep your progress.</div></div><button class="btn ghost sm" data-act="${device.installMode() === 'ios' ? 'installGuide' : 'install'}">${device.installMode() === 'ios' ? 'Show me' : 'Install'}</button></div>`
-      : device.isStandalone() ? '<div class="list-row"><div class="grow"><h3>App <span class="chip good">Installed</span></h3><div class="muted small">You’re using Mathu as an app. Always open it from its icon.</div></div></div>' : ''}
+      ? 'The browser has agreed not to clear MikuMath’s data to free up space.'
+      : device.isStandalone() ? 'The browser may clear MikuMath’s data if the device runs very low on space. Keep backups.' : 'The browser may clear MikuMath’s data if the device runs low on space or MikuMath isn’t used for a while. Installing the app helps.'}</div></div></div>
+    ${device.installMode() ? `<div class="list-row"><div class="grow"><h3>${device.installMode() === 'ios' ? 'Add to Home Screen' : 'Install the app'}</h3><div class="muted small">Opens MikuMath like an app, and helps the browser keep your progress.</div></div><button class="btn ghost sm" data-act="${device.installMode() === 'ios' ? 'installGuide' : 'install'}">${device.installMode() === 'ios' ? 'Show me' : 'Install'}</button></div>`
+      : device.isStandalone() ? '<div class="list-row"><div class="grow"><h3>App <span class="chip good">Installed</span></h3><div class="muted small">You’re using MikuMath as an app. Always open it from its icon.</div></div></div>' : ''}
     <input type="file" id="file" accept="application/json,.json" class="hidden">
   </div>
 
@@ -548,8 +548,8 @@ function safetyBanner(p) {
   const mode = device.installMode();
   if (mode && !snoozed('install')) {
     return mode === 'ios'
-      ? card('📲', 'Add Mathu to your Home Screen', `It keeps your progress safe on this ${device.isIPhone() ? 'iPhone' : 'iPad'}. It takes about a minute.`, 'installGuide', 'Show me', 'install')
-      : card('📲', 'Install Mathu as an app', 'It opens in its own window and helps keep your progress safe.', 'install', 'Install', 'install');
+      ? card('📲', 'Add MikuMath to your Home Screen', `It keeps your progress safe on this ${device.isIPhone() ? 'iPhone' : 'iPad'}. It takes about a minute.`, 'installGuide', 'Show me', 'install')
+      : card('📲', 'Install MikuMath as an app', 'It opens in its own window and helps keep your progress safe.', 'install', 'Install', 'install');
   }
   const d = store.daysSinceBackup();
   if (p.lessons >= 3 && (d == null || d >= 7) && !snoozed('backup')) {
@@ -558,7 +558,7 @@ function safetyBanner(p) {
   return '';
 }
 ACTIONS.snooze = (key) => { const p = store.get(); (p.snooze ||= {})[key] = addDays(key === 'install' ? 7 : 3); store.save(); sfx.tap(); render(); };
-ACTIONS.install = () => device.install().then((ok) => { if (ok) { toast('Mathu installed! 🎉'); device.protectStorage().then(() => render()); } else render(); });
+ACTIONS.install = () => device.install().then((ok) => { if (ok) { toast('MikuMath installed! 🎉'); device.protectStorage().then(() => render()); } else render(); });
 
 const SHARE_ICON = '<svg class="share-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 ACTIONS.installGuide = () => {
@@ -569,13 +569,13 @@ ACTIONS.installGuide = () => {
   let n = 0;
   modal(`<div class="guide">
     <span class="pf-icon">📲</span>
-    <h2>Add Mathu to your Home Screen</h2>
-    <p class="muted">Mathu then opens like an app, and ${device.isIPhone() ? 'the iPhone' : 'the iPad'} keeps your progress safe.</p>
+    <h2>Add MikuMath to your Home Screen</h2>
+    <p class="muted">MikuMath then opens like an app, and ${device.isIPhone() ? 'the iPhone' : 'the iPad'} keeps your progress safe.</p>
     <ol class="gsteps">
       ${has ? step(++n, 'Save your progress', 'The Home Screen app starts fresh, so save a backup first and bring it with you.', '<button class="btn sm" data-g="save">💾 Save backup</button>') : ''}
       ${step(++n, `Tap Share ${SHARE_ICON}`, `It’s ${where}. In Chrome it’s in the address bar.`)}
       ${step(++n, 'Tap “Add to Home Screen”', 'Scroll down the list if you can’t see it, then tap <b>Add</b>.')}
-      ${step(++n, 'Open Mathu from your Home Screen', has ? 'Tap <b>I have a backup file</b> and choose the backup you just saved. From then on, always use the icon.' : 'From now on, always open Mathu from its icon.')}
+      ${step(++n, 'Open MikuMath from your Home Screen', has ? 'Tap <b>I have a backup file</b> and choose the backup you just saved. From then on, always use the icon.' : 'From now on, always open MikuMath from its icon.')}
     </ol>
     <button class="btn wide" data-g="close">Got it</button>
   </div>`, (el, close) => {
@@ -1049,14 +1049,14 @@ function companion(cls) {
 }
 
 function credit() {
-  return `<p class="credit">Hatsune Miku art © Crypton Future Media, INC. <a href="https://piapro.net" target="_blank" rel="noopener">www.piapro.net</a>. Used as non-commercial fan content under the Piapro Character License.<br>Mathu is a personal learning project, not affiliated with Crypton.</p>`;
+  return `<p class="credit">Hatsune Miku art © Crypton Future Media, INC. <a href="https://piapro.net" target="_blank" rel="noopener">www.piapro.net</a>. Used as non-commercial fan content under the Piapro Character License.<br>MikuMath is a personal learning project, not affiliated with Crypton.</p>`;
 }
 
 // ---------- boot ----------
 const p = store.load();
 if (p) { setEnabled(p.settings.sound); game.checkStreak(); }
 render();
-// Ask the browser to keep Mathu's data, and redraw when the answer (or Chrome's install offer) arrives.
+// Ask the browser to keep MikuMath's data, and redraw when the answer (or Chrome's install offer) arrives.
 const refresh = () => { if (store.get() && !lesson && !document.querySelector('.arcade, .modal-back')) render(); };
 if (p) device.protectStorage().then(refresh);
 device.onInstallChange(refresh);

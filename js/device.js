@@ -41,7 +41,7 @@ export function installMode() {
 }
 
 // ---- Persistent storage ----
-// Asks the browser not to clear Mathu's data when the device is low on space.
+// Asks the browser not to clear MikuMath's data when the device is low on space.
 // Chrome decides quietly (installed apps and sites used often get it); Safari grants it to Home Screen apps.
 let persisted = null;
 export async function protectStorage() {

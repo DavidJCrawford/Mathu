@@ -72,12 +72,12 @@ export function exportBackup() {
   const before = state.lastBackup;
   state.lastBackup = today();
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-  const name = `mathu-backup-${(state.name || 'me').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${today()}.json`;
+  const name = `mikumath-backup-${(state.name || 'me').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${today()}.json`;
   const file = new File([blob], name, { type: 'application/json' });
   const done = (ok) => { if (!ok) state.lastBackup = before; save(); return ok; };
   // iPad and Chromebook: the share sheet offers "Save to Files". Fall back to a download link.
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    return navigator.share({ files: [file], title: 'Mathu backup' })
+    return navigator.share({ files: [file], title: 'MikuMath backup' })
       .then(() => done(true))
       .catch((err) => { if (err?.name === 'AbortError') return done(false); download(blob, name); return done(true); });
   }
@@ -103,7 +103,7 @@ function download(blob, name) {
 export function importBackup(file) {
   return file.text().then((text) => {
     const data = JSON.parse(text);
-    if (!data || data.version !== 1 || typeof data.xp !== 'number') throw new Error('That file is not a Mathu backup.');
+    if (!data || data.version !== 1 || typeof data.xp !== 'number') throw new Error('That file is not a MikuMath backup.');
     state = { ...blank(), ...data };
     save();
     return state;

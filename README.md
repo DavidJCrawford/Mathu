@@ -1,4 +1,4 @@
-# Mathu 🎵
+# MikuMath 🎵
 
 A maths practice web app for NZ Years 5–9, built for an iPad or Chromebook, with a Hatsune Miku look.
 
@@ -42,4 +42,4 @@ To see a sample question from every skill, open `tests/gallery.html` (add `?visu
 
 ## Credits
 
-Hatsune Miku art © Crypton Future Media, INC. ([piapro.net](https://piapro.net)). Used as non-commercial fan content under the Piapro Character License. The other nine characters are original, from art supplied by the family, and all songs are original to Mathu. Mathu is a personal learning project and is not affiliated with Crypton.
+Hatsune Miku art © Crypton Future Media, INC. ([piapro.net](https://piapro.net)). Used as non-commercial fan content under the Piapro Character License. The other nine characters are original, from art supplied by the family, and all songs are original to MikuMath. MikuMath is a personal learning project and is not affiliated with Crypton.

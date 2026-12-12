@@ -1,4 +1,4 @@
-# Mathu spec
+# MikuMath spec
 
 A maths practice web app for one Year 6 student in Hamilton who starts Year 7 at Fairfield Intermediate in 2027. It covers **Years 5 to 9**, so it also suits any student from Year 4 up: the placement check finds where to start. The content follows the NZ Curriculum (see [research.md](research.md)).
 
@@ -200,7 +200,7 @@ A cave-flying game in the same retro pixel style as Star Blaster (`js/cruiser.js
 | **Stickers** | 48 original music and stage stickers in 4 rarities (common, rare, epic, legendary). One is guaranteed for a star level-up or a perfect lesson, 40% chance otherwise if she got at least half right. Locked ones can be bought with notes (40 / 90 / 180 / 400) |
 | **Stage themes** | 10 colour themes (Classic Teal free; Sakura, Midnight Live, Citrus Pop, Snow Miku, Ocean Breeze, Lavender Dream, Mint Choc Chip, Sunset Stage, Cherry Pop bought with notes) |
 | **Characters** | 10 stage partners, the **Starlight Crew** of Lumina City. Miku is free; after her they alternate boy, girl, boy… and unlock in that order by lessons finished (lifetime count, including placement): Haru 3, Yuki 8, Kenji 15, Suki 25, Ryo 40, Lyra 60, Jun 85, Zuzu 115, Dex 150. Each has a role and a short PG backstory that links to the others (siblings Kenji and Suki, sisters Lyra and Zuzu, cousins Haru and Dex, rival band Midnight Echo with Ryo and Jun). Tap an unlocked portrait for full art and story. The chosen partner appears on the home greeting, beside every question, on the profile and on the results screen |
-| **Songs** | 12 original chiptune clips (6–17 s), composed for Mathu and played by a small Web Audio sequencer (square lead, triangle bass, noise drums). Bought with notes or unlocked by a milestone (stars, streak, rank, lessons finished, or ★★ on every skill in a level). The chosen **victory song** plays at the end of each lesson when sound is on |
+| **Songs** | 12 original chiptune clips (6–17 s), composed for MikuMath and played by a small Web Audio sequencer (square lead, triangle bass, noise drums). Bought with notes or unlocked by a milestone (stars, streak, rank, lessons finished, or ★★ on every skill in a level). The chosen **victory song** plays at the end of each lesson when sound is on |
 | **Unlock rules** | A milestone reward is granted automatically when earned (checked after each lesson and on opening Rewards) and announced on the results screen. Locked items show the target and a progress bar |
 | **Celebrations** | Confetti of music notes, the bouncing stage partner on the results screen, the victory song, sticker spin-in |
 
@@ -214,8 +214,8 @@ Tone: always encouraging. Wrong answers get messages like "Close! Have a look at
    - **Today** card: daily goal ring (XP of goal, turns green with "Goal met") beside today's 3 quests, each with a progress bar and note reward; each quest has a **Go** button until it is done: warm-up and review start straight away; "Finish 2 lessons" opens the level holding the Up next skill, scrolls to its card and pulses it. On phones the ring sits above the quests
    - **Star Cruiser unlocked!** banner once the daily goal is met, until she has flown that day
    - placement banner, if not done yet
-   - one **safety banner** at most, with ✕ for "not now": on iPad/iPhone in a browser tab, **Add Mathu to your Home Screen** (Show me opens the guide; ✕ hides it for 7 days); in Chrome when it offers to install, **Install Mathu as an app**; otherwise, after 3 lessons, **Time to save a backup** when there has been none for 7 days (✕ hides it for 3 days)
-   - **Home Screen guide** (modal): 1 save a backup (only if there is progress), 2 tap Share, 3 tap Add to Home Screen, 4 open Mathu from the Home Screen and restore the backup
+   - one **safety banner** at most, with ✕ for "not now": on iPad/iPhone in a browser tab, **Add MikuMath to your Home Screen** (Show me opens the guide; ✕ hides it for 7 days); in Chrome when it offers to install, **Install MikuMath as an app**; otherwise, after 3 lessons, **Time to save a backup** when there has been none for 7 days (✕ hides it for 3 days)
+   - **Home Screen guide** (modal): 1 save a backup (only if there is progress), 2 tap Share, 3 tap Add to Home Screen, 4 open MikuMath from the Home Screen and restore the backup
    - in a Home Screen app with no profile yet, the welcome screen opens with **Moving from Safari?** and a Restore button
    - **Your levels:** the five levels (Level 0 to High School Ready) as colour-coded bars showing skills started, how many need practice, stars and a progress bar. Tapping a bar opens or closes it; the level holding the next skill starts open, the rest closed
    - inside an open level, compact skill cards grouped by strand: icon, title and a status (gold ★ stars, "Needs practice", "Up next" with a pulse, or "New"), then a mixed challenge button for that level
@@ -290,6 +290,7 @@ Time on task counts each question's time, capped at 90 s, so idle time is mostly
 
 ## 11. Changelog
 
+- **2026-12-12:** Renamed the app **MikuMath** (her choice): wordmark, welcome, page title, Home Screen name, backup file names and the first song. The repo, the web address and the saved-data key (`mathu.profile.v1`) keep the old name, so nothing is lost and old backup files still restore.
 - **2026-12-12:** Keeping progress safe: asks the browser for persistent storage; tracks the last backup and reminds after 7 days; Home Screen guide for iPad/iPhone and an Install button for Chrome; Me screen shows backup, protection and install status; welcome screen in a Home Screen app offers to restore.
 - **2026-12-12:** "Finish 2 lessons" quest gets a Go button that scrolls to the Up next skill.
 - **2026-12-12:** Added **Star Cruiser** (5.8), a cave-flying mini game unlocked once a day by the daily goal. Daily quests are now the same three in a set order (warm-up, 2 lessons, review), with Go buttons for the warm-up and review. Only skill lessons and mixed challenges count towards "Finish 2 lessons".
