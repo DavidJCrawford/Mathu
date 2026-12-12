@@ -69,14 +69,14 @@ function modal(html, onMount) {
 // ---------- top + tab bar ----------
 function topbar() {
   const p = store.get();
-  const lv = game.levelInfo(p.xp);
+  const rk = game.rankInfo(p.xp);
   const streakOn = p.streak.last === store.today();
   return `<div class="topbar">
     <div class="brand"><img class="logo" src="${CHARACTERS[0].face}" alt=""><span>Math<b>u</b></span></div>
     <div class="grow"></div>
     <span class="pill streak ${streakOn ? 'on' : ''}" title="Day streak">🔥 ${p.streak.count}</span>
     <span class="pill notes" title="Music notes">🎵 ${p.notes}</span>
-    <span class="pill" title="Level">⭐ Lv ${lv.level}</span>
+    <span class="pill" title="Rank">⭐ Rank ${rk.rank}</span>
   </div>`;
 }
 function tabbar() {
@@ -111,7 +111,7 @@ function renderWelcome() {
     <div class="center stack" style="margin-top:4vh">
       ${characterImg(CHARACTERS[0], 'result-miku')}
       <h1>Kia ora! Welcome to Math<span style="color:var(--accent)">u</span></h1>
-      <p class="muted" style="font-size:20px">Practise maths from Year 5 up to high school.<br>Earn music notes, keep a streak and collect stickers.</p>
+      <p class="muted" style="font-size:20px">Practise maths one level at a time, all the way to high school.<br>Earn music notes, keep a streak and collect stickers.</p>
       <div class="card stack" style="text-align:left">
         <h3>What should I call you?</h3>
         <input id="nm" class="field" maxlength="20" placeholder="Your name" autocomplete="off">
@@ -153,7 +153,7 @@ function askPlacement(first) {
   modal(`<div class="center stack">
     <div style="font-size:60px">🎼</div>
     <h2>${first ? 'Quick sound check?' : 'Placement check'}</h2>
-    <p class="muted">It starts with Year 5 questions and moves up a year each time you do well, all the way to High School Ready. It stops when the questions get too tricky, so don’t worry about the hard ones. It takes 6 to 30 questions.</p>
+    <p class="muted">It starts with Level 0 questions and moves up a level each time you do well, all the way to High School Ready. It stops when the questions get too tricky, so don’t worry about the hard ones. It takes 6 to 30 questions.</p>
     <button class="btn wide" data-m="go">Start the check</button>
     <button class="btn ghost wide" data-m="skip">${first ? 'Skip, start from the beginning' : 'Not now'}</button>
   </div>`, (el, close) => {
@@ -226,7 +226,7 @@ function renderPractice() {
     ${opt('warmup', '⚡', 'Fact warm-up', 'Two minutes on times-table and division facts. It picks the facts you find hard and shows a quick strategy for each.')}
     ${opt('review', '🔁', 'Review', due.length ? `${due.length} skill${due.length > 1 ? 's' : ''} ready to review: ${due.slice(0, 4).map((s) => h(s.title)).join(', ')}${due.length > 4 ? '…' : ''}` : 'Mixed questions from skills you’ve learned, so they stick.')}
     ${UNITS.map((u) => opt('mixed', '🎲', `Mixed: ${h(u.title)}`, `${SKILLS.filter((s) => s.unit === u.id).length} skills, mixed together`, u.id)).join('')}
-    ${opt('placement', '🎼', 'Placement check', 'Find your level, from Year 5 up to High School Ready.')}
+    ${opt('placement', '🎼', 'Placement check', 'Find your starting level, from Level 0 up to High School Ready.')}
   </div>`;
 }
 
@@ -365,12 +365,12 @@ ACTIONS.buytheme = (id) => {
 // ---------- Profile ----------
 function renderProfile() {
   const p = store.get();
-  const lv = game.levelInfo(p.xp);
+  const rk = game.rankInfo(p.xp);
   const totalAns = Object.values(p.days).reduce((a, d) => a + d.answered, 0);
   const totalOk = Object.values(p.days).reduce((a, d) => a + d.correct, 0);
   return `<div class="card row" style="margin-bottom:16px">${companion('mini-char')}
-    <div class="grow"><h1>${h(p.name)}</h1><div class="muted">Level ${lv.level} · ${p.xp} XP total</div>
-    <div class="bar" style="margin-top:8px"><i style="width:${(lv.into / lv.need) * 100}%"></i></div><div class="small muted" style="margin-top:4px">${lv.need - lv.into} XP to level ${lv.level + 1}</div></div></div>
+    <div class="grow"><h1>${h(p.name)}</h1><div class="muted">Rank ${rk.rank} · ${p.xp} XP total</div>
+    <div class="bar" style="margin-top:8px"><i style="width:${(rk.into / rk.need) * 100}%"></i></div><div class="small muted" style="margin-top:4px">${rk.need - rk.into} XP to rank ${rk.rank + 1}</div></div></div>
   <div class="stats" style="margin-bottom:16px">
     <div class="stat"><b>🔥 ${p.streak.count}</b><span>Streak · best ${p.streak.best}</span></div>
     <div class="stat"><b>${totalOk}</b><span>Right answers</span></div>
@@ -449,7 +449,7 @@ function renderParent() {
     return `<span class="chip ${c}">${Math.round(a * 100)}%</span>`;
   };
   const weak = SKILLS.filter((s) => learn.isWeak(s.id));
-  const tables = UNITS.map((u) => `<h3 style="margin:22px 0 8px">${h(u.title)}</h3>
+  const tables = UNITS.map((u) => `<h3 style="margin:22px 0 8px">${h(u.title)} <span class="small muted">(${h(u.years)})</span></h3>
     <table class="report"><tr><th>Skill</th><th>Strand</th><th>Stars</th><th>Recent accuracy</th><th>Answered</th><th>Last</th></tr>
     ${SKILLS.filter((s) => s.unit === u.id).map((s) => { const st = p.skills[s.id]; return `<tr><td>${s.icon} ${h(s.title)}<div class="small muted">${h(s.curriculum || '')}</div></td><td class="small">${h(s.strand)}</td><td>${'⭐'.repeat(st?.level || 0) || '–'}</td><td>${chip(s.id)}</td><td>${st?.attempts || 0}</td><td class="small">${st?.last || '–'}</td></tr>`; }).join('')}
     </table>`).join('');
@@ -510,7 +510,7 @@ function startLesson(mode, arg) {
     input: '', sel: null, phase: 'answer', showHint: false,
     started: Date.now(), qStart: Date.now(), active: 0,
     placement: {},   // skillId -> true/false
-    block: 0,        // index into UNITS of the year being checked
+    block: 0,        // index into UNITS of the level being checked
   };
   window.scrollTo(0, 0);
   render();
@@ -532,7 +532,7 @@ function renderLesson() {
   const L = lesson;
   if (L.phase === 'done') return renderResults();
   const q = currentQ();
-  // Placement can add a block per year, so measure it against the longest possible check.
+  // Placement can add a block per level, so measure it against the longest possible check.
   const progress = (L.i / (L.mode === 'placement' ? SKILLS.filter((s) => s.placement).length : L.qs.length)) * 100;
   const isChoice = q.type === 'choice';
   const fb = L.phase === 'feedback';
@@ -646,7 +646,7 @@ function next() {
   L.i++;
   L.input = ''; L.sel = null; L.showHint = false; L.phase = 'answer'; L.qStart = Date.now();
   if (L.i >= L.qs.length && L.mode === 'placement') {
-    // End of a year's block: move up a year if she passed it and there is one.
+    // End of a level's block: move up a level if she passed it and there is one.
     const u = UNITS[L.block];
     if (learn.blockPassed(u.id, L.placement) && L.block < UNITS.length - 1) {
       L.block++;
@@ -673,7 +673,7 @@ function finish() {
   if (L.mode === 'placement') xp = 30;
   let notes = 5 + L.correct;
   p.notes += notes;
-  const res = { xp, notes, pct, seconds, levelUp: null, sticker: null, quests: [], goal: false, lvlUp: false };
+  const res = { xp, notes, pct, seconds, levelUp: null, sticker: null, quests: [], goal: false, rankUp: false };
 
   if (L.mode === 'skill') {
     const r = learn.finishSkillLesson(L.arg, L.correct, n);
@@ -693,7 +693,7 @@ function finish() {
   res.quests.push(...game.questEvent('xp', xp));
 
   const g = game.addXP(xp);
-  res.goal = g.goalJustMet; res.lvlUp = g.levelUp;
+  res.goal = g.goalJustMet; res.rankUp = g.rankUp;
 
   // Sticker drop: always on a star level-up or a perfect lesson, else 40% when she got at least half right.
   if (L.mode !== 'placement' && (res.levelUp || pct === 1 || (pct >= 0.5 && Math.random() < 0.4))) res.sticker = game.rollSticker(res.levelUp ? 0.1 : 0);
@@ -724,7 +724,7 @@ function renderResults() {
     <p class="muted" style="font-size:20px">${h(sub)}</p>
     <div class="stats"><div class="stat"><b>${L.correct}/${L.total}</b><span>Correct</span></div><div class="stat"><b>+${r.xp}</b><span>XP</span></div><div class="stat"><b>+${r.notes}🎵</b><span>Notes</span></div></div>
     ${r.goal ? `<div class="card"><b>🔥 Daily goal reached!</b> Streak: ${store.get().streak.count} day${store.get().streak.count > 1 ? 's' : ''}. +20 🎵</div>` : ''}
-    ${r.lvlUp ? `<div class="card"><b>⭐ Level up!</b> You’re now level ${game.levelInfo(store.get().xp).level}.</div>` : ''}
+    ${r.rankUp ? `<div class="card"><b>⭐ Rank up!</b> You’re now rank ${game.rankInfo(store.get().xp).rank}.</div>` : ''}
     ${r.quests.map((q) => `<div class="card">🎯 Quest complete: <b>${h(q.text)}</b> +${q.reward} 🎵</div>`).join('')}
     ${(r.unlocked || []).map((u) => `<div class="card row">${u.kind === 'char' ? characterImg(u.item, 'mini-char') : '<span style="font-size:44px">🎶</span>'}<div class="grow" style="text-align:left"><h3>New ${u.kind === 'char' ? 'character' : 'song'} unlocked: ${h(u.item.name)}</h3><div class="small muted">Find it in Rewards.</div></div></div>`).join('')}
     ${r.sticker ? `<div class="card"><div class="sticker-reveal">${r.sticker.e}</div><h3>New sticker: ${h(r.sticker.name)}</h3><div class="small" style="color:${game.RARITY_COLOUR[r.sticker.rarity]};font-weight:800;text-transform:uppercase">${r.sticker.rarity}</div></div>` : ''}

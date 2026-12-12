@@ -79,7 +79,8 @@ h3 { font-size: 19px; font-weight: 700; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 26px; letter-spacing: 0.5px; }
 .brand .logo { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; border: 3px solid var(--accent); background: white; }
 .brand b { color: var(--accent); }
-.pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 99px; background: white; border: 2px solid var(--line); font-weight: 800; font-size: 17px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 99px; background: white; border: 2px solid var(--line); font-weight: 800; font-size: 17px; white-space: nowrap; }
+@media (max-width: 420px) { .topbar { gap: 6px; } .pill { padding: 6px 10px; font-size: 15px; } .brand span { display: none; } }
 .pill.streak.on { border-color: #ffb36b; color: #e8731a; }
 .pill.notes { color: var(--accent-dark); }
 

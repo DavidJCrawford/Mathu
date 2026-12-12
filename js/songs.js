@@ -116,7 +116,7 @@ export function play(song, onEnd) {
   return end - start;
 }
 
-// Unlock rules: { price } in music notes, or a milestone: { stars }, { streak }, { level }, { lessons }.
+// Unlock rules: { price } in music notes, or a milestone: { stars }, { streak }, { rank }, { lessons }, { mastered }.
 export const SONGS = [
   {
     id: 'hello', name: 'Hello, Mathu!', blurb: 'A bright little opener.', bpm: 150, unlock: { free: true },
@@ -155,7 +155,7 @@ export const SONGS = [
     drums: 'k-hsk-hs',
   },
   {
-    id: 'pi', name: 'Pi in the Sky', blurb: 'Goes round and round and never quite ends.', bpm: 140, unlock: { level: 6 },
+    id: 'pi', name: 'Pi in the Sky', blurb: 'Goes round and round and never quite ends.', bpm: 140, unlock: { rank: 6 },
     lead: 'E5 G5 B5 E6/2 D6 B5 G5 A5 F#5/2 r/2 D5 F#5 A5 D6/2 C#6 A5 F#5 G5 E5/2 r/2 C5 E5 G5 C6/2 B5 G5 E5 F#5 D5/2 B4/2 D5 E5/2 G5/2 E5/4',
     bass: 'E3/2 B2/2 E3/2 B2/2 D3/2 A2/2 D3/2 A2/2 C3/2 G2/2 C3/2 G2/2 B2/2 F#2/2 E2/4',
     drums: 'k-h-s-h-k-h-s-hh',
@@ -187,7 +187,7 @@ export const SONGS = [
     drums: 'k-h-s-h-',
   },
   {
-    id: 'graduation', name: 'Graduation Day', blurb: 'Earn ★★ on every skill in a year. You did it!', bpm: 126, unlock: { year: true },
+    id: 'graduation', name: 'Graduation Day', blurb: 'Earn ★★ on every skill in a level. You did it!', bpm: 126, unlock: { mastered: true },
     lead: 'C5/2 E5 G5 C6/4 B5 A5 G5/2 F5 E5 D5/4 E5/2 G5 C6 E6/4 D6 C6 B5/2 A5 B5 C6/6 r/2',
     harmony: 'E4/4 G4/4 F4/4 G4/4 G4/4 F4/4 E4/8',
     bass: 'C3/4 E3/4 F3/4 G3/4 C3/4 F3/4 G2/4 C3/4',

@@ -1,14 +1,14 @@
-// Gamification: XP, levels, daily goal, streak, quests, collectibles.
+// Gamification: XP, ranks, daily goal, streak, quests, collectibles.
 import * as store from './store.js';
 import { SKILLS, UNITS } from './skills.js';
 import { pick, shuffle } from './util.js';
 
-export const LEVEL_XP = (lvl) => 60 + lvl * 40; // XP needed to go from lvl to lvl+1
+export const RANK_XP = (r) => 60 + r * 40; // XP needed to go from rank r to r+1
 
-export function levelInfo(xp) {
-  let lvl = 1, need = LEVEL_XP(1), rest = xp;
-  while (rest >= need) { rest -= need; lvl++; need = LEVEL_XP(lvl); }
-  return { level: lvl, into: rest, need };
+export function rankInfo(xp) {
+  let rank = 1, need = RANK_XP(1), rest = xp;
+  while (rest >= need) { rest -= need; rank++; need = RANK_XP(rank); }
+  return { rank, into: rest, need };
 }
 
 // ---------- Collectibles ----------
@@ -109,7 +109,7 @@ export function checkStreak() {
 
 export function addXP(amount) {
   const p = store.get();
-  const before = levelInfo(p.xp).level;
+  const before = rankInfo(p.xp).rank;
   p.xp += amount;
   const d = store.dayRecord();
   const wasMet = d.xp >= p.dailyGoal;
@@ -128,7 +128,7 @@ export function addXP(amount) {
     p.notes += 20;
   }
   store.save();
-  return { levelUp: levelInfo(p.xp).level > before, goalJustMet };
+  return { rankUp: rankInfo(p.xp).rank > before, goalJustMet };
 }
 
 // ---------- Daily quests ----------
@@ -177,12 +177,12 @@ export function questEvent(kind, amount = 1) {
 }
 
 // ---------- Unlock rules shared by characters and songs ----------
-// { free } | { price } | { stars } | { streak } | { level } | { lessons } | { year }
+// { free } | { price } | { stars } | { streak } | { rank } | { lessons } | { mastered }
 export function stats() {
   const p = store.get();
   const stars = Object.values(p.skills).reduce((a, sk) => a + (sk.level || 0), 0);
-  const year = UNITS.some((u) => SKILLS.filter((s) => s.unit === u.id).every((s) => (p.skills[s.id]?.level || 0) >= 2)); // ★★ on every skill in a year (placement alone can't do it)
-  return { stars, streak: p.streak.best, level: levelInfo(p.xp).level, lessons: p.lessons, year };
+  const mastered = UNITS.some((u) => SKILLS.filter((s) => s.unit === u.id).every((s) => (p.skills[s.id]?.level || 0) >= 2)); // ★★ on every skill in a level (placement alone can't do it)
+  return { stars, streak: p.streak.best, rank: rankInfo(p.xp).rank, lessons: p.lessons, mastered };
 }
 
 export function owned(kind, id) {
@@ -194,8 +194,8 @@ export function unlockState(item, st = stats()) {
   const u = item.unlock || {};
   if (u.free) return { ok: true, label: 'Free', progress: 1 };
   if (u.price) return { ok: false, buy: u.price, label: `🎵 ${u.price}`, progress: Math.min(1, store.get().notes / u.price) };
-  const [key, need, text] = u.stars ? ['stars', u.stars, `Earn ${u.stars} ⭐`] : u.streak ? ['streak', u.streak, `${u.streak}-day streak`] : u.level ? ['level', u.level, `Reach level ${u.level}`] : u.lessons ? ['lessons', u.lessons, `Finish ${u.lessons} lessons`] : ['year', 1, '★★ on every skill in a year'];
-  const have = key === 'year' ? (st.year ? 1 : 0) : st[key];
+  const [key, need, text] = u.stars ? ['stars', u.stars, `Earn ${u.stars} ⭐`] : u.streak ? ['streak', u.streak, `${u.streak}-day streak`] : u.rank ? ['rank', u.rank, `Reach rank ${u.rank}`] : u.lessons ? ['lessons', u.lessons, `Finish ${u.lessons} lessons`] : ['mastered', 1, '★★ on every skill in a level'];
+  const have = key === 'mastered' ? (st.mastered ? 1 : 0) : st[key];
   return { ok: have >= need, label: text, progress: Math.min(1, have / need), have, need };
 }
 

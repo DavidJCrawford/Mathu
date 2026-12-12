@@ -39,17 +39,17 @@ Not goals:
 
 ## 4. Content model
 
-### 4.1 Year sections (units)
+### 4.1 Levels (units)
 
-| Section | Internal id | Matches | Skills |
+| Level | Internal id | Matches | Skills |
 |---|---|---|---|
-| **Year 5** | `y5` | NZC Phase 2, Year 5 | 23 |
-| **Year 6** | `y6` | End-of-Year-6 content (NZC Phase 2, Year 6) | 21 |
-| **Year 7** | `y7` | NZC Phase 3, Year 7 teaching sequence | 22 |
-| **Year 8** | `y8` | NZC Phase 3, Year 8 teaching sequence | 21 |
+| **Level 0** | `y5` | Year 5 · NZC Phase 2, Year 5 | 23 |
+| **Level 1** | `y6` | Year 6 · End-of-Year-6 content (NZC Phase 2, Year 6) | 21 |
+| **Level 2** | `y7` | Year 7 · NZC Phase 3, Year 7 teaching sequence | 22 |
+| **Level 3** | `y8` | Year 8 · NZC Phase 3, Year 8 teaching sequence | 21 |
 | **High School Ready** | `y9` | Year 9 preview (NZC Phase 4) plus entry-test mental maths | 15 |
 
-Sections are named after the year whose content they hold. The last section is called High School Ready because it is a Year 9 preview, not the full Year 9 course. Each section is grouped by strand: Number, Algebra, Measurement, Geometry, Statistics, Probability.
+The student sees **Level 0–3** and **High School Ready**, never school years, so a younger or older student isn't labelled by their year. Each level holds one school year's content; the parent area shows the matching year next to each level. The last is called High School Ready because it is a Year 9 preview, not the full Year 9 course. XP progress is called **rank** so it doesn't clash with these levels. Each section is grouped by strand: Number, Algebra, Measurement, Geometry, Statistics, Probability.
 
 ### 4.2 Skills
 
@@ -124,27 +124,27 @@ The diagrams are SVG, drawn in `js/visuals.js`:
 
 ### 5.4 Placement check
 
-Works for any student from Year 4 up to the end of Year 8. It climbs one year at a time:
+Works for any student from Year 4 up to the end of Year 8. It climbs one level at a time:
 
-1. It starts with **Year 5**: one question (difficulty 2) from each of the year's 6 placement skills, spread across strands.
-2. **4 or more right** passes the year, and the check moves up to the next one (Year 6, Year 7, Year 8, High School Ready).
-3. Fewer than 4 right stops the check. That year is where she starts.
+1. It starts with **Level 0**: one question (difficulty 2) from each of the level's 6 placement skills, spread across strands.
+2. **4 or more right** passes the level, and the check moves up to the next one (Level 1, Level 2, Level 3, High School Ready).
+3. Fewer than 4 right stops the check. That level is where she starts.
 
-So it takes 6 to 30 questions, and a student is never given more than one year of questions that are too hard.
+So it takes 6 to 30 questions, and a student is never given more than one level of questions that are too hard.
 
 Starting stars:
-- **Years passed:** placement skills she got right ★★; skills that weren't tested ★ (spaced review checks them soon); placement skills she missed stay unstarted, so they come first.
-- **The year she stopped in:** placement skills she got right ★. The rest are unstarted.
-- **Years above:** untouched.
+- **Levels passed:** placement skills she got right ★★; skills that weren't tested ★ (spaced review checks them soon); placement skills she missed stay unstarted, so they come first.
+- **The level she stopped in:** placement skills she got right ★. The rest are unstarted.
+- **Levels above:** untouched.
 
-The result ("You're starting in Year 7") shows on the results screen and is saved as `startUnit`. It can be re-run any time from Practise or the Parent area.
+The result ("You're starting in Level 2") shows on the results screen and is saved as `startUnit`. It can be re-run any time from Practise or the Parent area.
 
-| Year | Placement skills |
+| Level | Placement skills |
 |---|---|
-| Year 5 | numbers to a million, times tables to 12, tenths and hundredths, parts of amounts, perimeter/area, angle types |
-| Year 6 | order of operations, multiply and divide, decimals, percentages, missing numbers, angles |
-| Year 7 | integers, HCF and LCM, adding fractions, percentages, equations, angles and parallel lines |
-| Year 8 | negative integers, multiplying fractions, ratio, equations, expand and factorise, polygon angles |
+| Level 0 | numbers to a million, times tables to 12, tenths and hundredths, parts of amounts, perimeter/area, angle types |
+| Level 1 | order of operations, multiply and divide, decimals, percentages, missing numbers, angles |
+| Level 2 | integers, HCF and LCM, adding fractions, percentages, equations, angles and parallel lines |
+| Level 3 | negative integers, multiplying fractions, ratio, equations, expand and factorise, polygon angles |
 | High School Ready | powers, integer × ÷, dividing fractions, percentage multipliers, harder equations, Pythagoras |
 
 ### 5.5 Fact warm-up (times tables without rote)
@@ -159,14 +159,14 @@ The result ("You're starting in Year 7") shows on the results screen and is save
 
 ### 5.6 Mixed challenge
 
-12 questions from across a year, at each skill's current level. Good practice before a school assessment.
+12 questions from across a level, at each skill's current level. Good practice before a school assessment.
 
 ## 6. Gamification
 
 | Element | Rule |
 |---|---|
 | **XP** | 10 per correct first attempt, +10 for finishing a lesson, +10 for a perfect lesson, up to +10 combo bonus |
-| **Levels** | XP needed per level grows (60 + 40 × level) |
+| **Ranks** | XP needed per rank grows (60 + 40 × rank). Shown as "⭐ Rank N" in the top bar |
 | **Daily goal** | 30 / 50 / 80 / 120 XP (default 50, about 10 minutes). Progress ring on the home screen |
 | **Streak** 🔥 | +1 for each day the goal is met. **Streak freeze** 🧊: start with 1, earn 1 every 7 days (max 3); covers one missed day |
 | **Music notes** 🎵 | Currency: +1 per correct answer, +5 per lesson, +20 for the daily goal, +15 per quest |
@@ -175,7 +175,7 @@ The result ("You're starting in Year 7") shows on the results screen and is save
 | **Stickers** | 48 original music and stage stickers in 4 rarities (common, rare, epic, legendary). One is guaranteed for a star level-up or a perfect lesson, 40% chance otherwise if she got at least half right. Locked ones can be bought with notes (40 / 90 / 180 / 400) |
 | **Stage themes** | 10 colour themes (Classic Teal free; Sakura, Midnight Live, Citrus Pop, Snow Miku, Ocean Breeze, Lavender Dream, Mint Choc Chip, Sunset Stage, Cherry Pop bought with notes) |
 | **Characters** | 10 stage partners, the **Starlight Crew** of Lumina City. Miku is free; after her they alternate boy, girl, boy… and unlock in that order by lessons finished (lifetime count, including placement): Haru 3, Yuki 8, Kenji 15, Suki 25, Ryo 40, Lyra 60, Jun 85, Zuzu 115, Dex 150. Each has a role and a short PG backstory that links to the others (siblings Kenji and Suki, sisters Lyra and Zuzu, cousins Haru and Dex, rival band Midnight Echo with Ryo and Jun). Tap an unlocked portrait for full art and story. The chosen partner appears on the home greeting, beside every question, on the profile and on the results screen |
-| **Songs** | 12 original chiptune clips (6–17 s), composed for Mathu and played by a small Web Audio sequencer (square lead, triangle bass, noise drums). Unlocked the same way as characters. The chosen **victory song** plays at the end of each lesson when sound is on |
+| **Songs** | 12 original chiptune clips (6–17 s), composed for Mathu and played by a small Web Audio sequencer (square lead, triangle bass, noise drums). Bought with notes or unlocked by a milestone (stars, streak, rank, lessons finished, or ★★ on every skill in a level). The chosen **victory song** plays at the end of each lesson when sound is on |
 | **Unlock rules** | A milestone reward is granted automatically when earned (checked after each lesson and on opening Rewards) and announced on the results screen. Locked items show the target and a progress bar |
 | **Celebrations** | Confetti of music notes, the bouncing stage partner on the results screen, the victory song, sticker spin-in |
 
@@ -185,22 +185,22 @@ Tone: always encouraging. Wrong answers get messages like "Close! Have a look at
 
 1. **Welcome:** Miku, name, daily goal, restore from backup, then the placement check offer.
 2. **Learn (home):**
-   - greeting from Miku and a **Continue** button that picks the next skill: weak skills first, then the first unstarted one in year order
+   - greeting from Miku and a **Continue** button that picks the next skill: weak skills first, then the first unstarted one in level order
    - daily goal ring and today's quests
    - placement banner, if not done yet
-   - the five year sections (Year 5 to High School Ready), each with strand groups of skill cards: stars, "needs practice" badge, and a pulse on the next skill
-   - a mixed challenge per year
+   - the five levels (Level 0 to High School Ready), each with strand groups of skill cards: stars, "needs practice" badge, and a pulse on the next skill
+   - a mixed challenge per level
 3. **Lesson:**
    - quit button, progress bar, combo counter
    - stage partner avatar with the question
    - diagram, keypad or choice buttons, Hint, Check
    - feedback bar (green or pink) with the explanation and Continue.
    - In landscape, the question sits on the left and the answer on the right.
-4. **Results:** score, XP, notes, daily goal and streak, level-up, completed quests, new characters or songs, new sticker, Try again (if under 80%).
-5. **Practise:** Fact warm-up, Review (with count of skills due), mixed challenge per year, placement check.
+4. **Results:** score, XP, notes, daily goal and streak, rank-up, completed quests, new characters or songs, new sticker, Try again (if under 80%).
+5. **Practise:** Fact warm-up, Review (with count of skills due), mixed challenge per level, placement check.
 6. **Rewards:** four tabs. **Stickers** (book grid; locked ones show ??? and a price), **Characters** (locked ones blurred, with the unlock target), **Songs** (▶ to preview, choose the victory song) and **Themes**.
 7. **Me:**
-   - level and XP progress; streak, right answers and accuracy
+   - rank and XP progress; streak, right answers and accuracy
    - settings: sound, daily goal, streak freezes
    - **Save backup** and **Restore backup**
    - Parent area button
@@ -210,7 +210,7 @@ Tone: always encouraging. Wrong answers get messages like "Close! Have a look at
    - 14-day minutes chart (teal when the goal was met)
    - "Needs attention" list
    - **times-table fluency heat-map**
-   - every skill by year with stars, recent accuracy, attempts and last practised, plus the curriculum line
+   - every skill by level (with its school year) with stars, recent accuracy, attempts and last practised, plus the curriculum line
    - change PIN, re-run placement, reset all progress
 
 ## 8. Data stored on the device
@@ -256,5 +256,6 @@ Time on task counts each question's time, capped at 90 s, so idle time is mostly
 
 ## 11. Changelog
 
+- **2026-12-12:** Sections renamed Level 0–3 and High School Ready (school years shown only to parents); XP levels renamed ranks; the whole-level unlock rule is now `mastered`.
 - **2026-12-12:** Characters replaced with the Starlight Crew: 10 characters from supplied art, face portraits, profile view with backstory, unlock in boy/girl order by lifetime lessons (new `lessons` counter, since history keeps only the last 100).
 - **2026-12-12:** v1. Research for Years 5–9; 102 skills in 5 year sections (Year 5 to High School Ready); lessons, review, a climbing placement check (Year 5 upwards), fact warm-up, mixed challenge; XP, streaks, quests; Rewards with stickers, characters, songs and themes; parent area; backup and restore; offline PWA; GitHub Pages.

@@ -4,11 +4,11 @@ A maths practice web app for NZ Years 5–9, built for an iPad or Chromebook, wi
 
 **Play:** https://davidjcrawford.github.io/Mathu/
 
-- **102 skills in 5 sections:** Year 5, Year 6, Year 7, Year 8 and High School Ready (a Year 9 preview). They follow the refreshed NZ Curriculum (Te Mātaiaho, Mathematics and statistics).
+- **102 skills in 5 levels:** Level 0 to Level 3 (Years 5 to 8) and High School Ready (a Year 9 preview). The student sees levels, not school years. They follow the refreshed NZ Curriculum (Te Mātaiaho, Mathematics and statistics).
 - **Fresh questions every time:** questions are generated, not stored. Every question has a hint and a worked explanation.
 - **Duolingo-style motivation:** XP, a daily goal, streaks with freezes, daily quests, and Rewards: 48 stickers, 10 characters (the Starlight Crew), 12 original chiptune songs and 10 colour themes.
 - **Learning features:**
-  - a placement check that starts at Year 5 and moves up a year at a time
+  - a placement check that starts at Level 0 and moves up a level at a time
   - spaced review
   - a Fact warm-up that teaches times-table *strategies* instead of rote
   - mixed challenges
