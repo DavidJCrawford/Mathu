@@ -175,14 +175,26 @@ function renderLearn() {
   const msg = met ? `Daily goal done! You’re on a ${p.streak.count}\u2011day streak 🔥` : pick(CHEER);
   const ns = skillById(next);
 
+  const nextUnit = skillById(next).unit;
+  if (!openUnits) openUnits = new Set([nextUnit]);
   const units = UNITS.map((u, ui) => {
     const prog = learn.unitProgress(u.id);
-    const strands = [...new Set(SKILLS.filter((s) => s.unit === u.id).map((s) => s.strand))];
-    return `<section class="unit u${ui + 1}">
-      <div class="unit-head"><h2>${h(u.title)}</h2>
-      <div class="uprog">⭐ ${prog.stars}/${prog.max}</div></div>
-      ${strands.map((st) => `<div class="strand">${h(st)}</div><div class="nodes">${SKILLS.filter((s) => s.unit === u.id && s.strand === st).map((s) => node(s, next)).join('')}</div>`).join('')}
-      <div style="margin-top:14px"><button class="btn ghost wide" data-act="mixed" data-arg="${u.id}">🎲 Mixed challenge: ${h(u.title)}</button></div>
+    const list = SKILLS.filter((s) => s.unit === u.id);
+    const weak = list.filter((s) => learn.isWeak(s.id)).length;
+    const open = openUnits.has(u.id);
+    const strands = [...new Set(list.map((s) => s.strand))];
+    const sub = [`${prog.done} of ${prog.total} skills started`, weak ? `${weak} need practice` : '', u.id === nextUnit ? 'Up next is here' : ''].filter(Boolean).join(' · ');
+    return `<section class="unit u${ui + 1} ${open ? 'open' : ''}">
+      <button class="unit-head" data-act="unit" data-arg="${u.id}" aria-expanded="${open}">
+        <span class="unit-title"><h2>${h(u.title)}</h2><span class="unit-sub">${sub}</span></span>
+        <span class="uprog">⭐ ${prog.stars}/${prog.max}</span>
+        <span class="unit-chev" aria-hidden="true">⌄</span>
+        <span class="unit-bar"><i style="width:${(prog.stars / prog.max) * 100}%"></i></span>
+      </button>
+      ${open ? `<div class="unit-body">
+        ${strands.map((st) => `<div class="strand">${h(st)}</div><div class="nodes">${list.filter((s) => s.strand === st).map((s) => node(s, next)).join('')}</div>`).join('')}
+        <button class="btn ghost unit-mix" data-act="mixed" data-arg="${u.id}">🎲 Mixed challenge: ${h(u.title)}</button>
+      </div>` : ''}
     </section>`;
   }).join('');
 
@@ -212,17 +224,25 @@ function renderLearn() {
       </div>
     </div>
   </div>
-  ${!p.placementDone ? `<div class="card row" style="margin-bottom:20px"><span style="font-size:36px">🎼</span><div class="grow"><h3>Take the placement check</h3><div class="muted small">Find your starting point and skip what you already know.</div></div><button class="btn pink" data-act="placement">Start</button></div>` : ''}
+  ${!p.placementDone ? `<div class="card pplace learn-place"><span class="pf-icon place">🎼</span><div class="grow"><h3>Take the placement check</h3><div class="muted small">Find your starting level and skip what you already know.</div></div><button class="btn pink sm" data-act="placement">Start</button></div>` : ''}
+  <div class="psection"><h2>Your levels</h2><span class="muted small">Tap a level to open or close it</span></div>
   ${units}`;
 }
 
 function node(s, next) {
-  const st = store.get().skills[s.id];
-  const lvl = st?.level || 0;
-  const crowns = lvl ? '⭐'.repeat(lvl) + '☆'.repeat(3 - lvl) : '<span class="muted">new</span>';
-  const cls = [`l${lvl}`, learn.isWeak(s.id) ? 'weak' : '', s.id === next ? 'next' : ''].join(' ');
-  return `<button class="node ${cls}" data-act="skill" data-arg="${s.id}"><div class="disc">${s.icon}</div><div class="t">${h(s.title)}</div><div class="crowns">${crowns}</div></button>`;
+  const lvl = store.get().skills[s.id]?.level || 0;
+  const weak = learn.isWeak(s.id);
+  const status = weak ? '<span class="chip bad">Needs practice</span>'
+    : lvl ? `<span class="stars">${'<b>★</b>'.repeat(lvl)}${'<i>★</i>'.repeat(3 - lvl)}</span>`
+    : s.id === next ? '<span class="chip next">Up next</span>' : '<span class="chip none">New</span>';
+  return `<button class="node l${lvl} ${s.id === next ? 'next' : ''}" data-act="skill" data-arg="${s.id}">
+    <span class="disc">${s.icon}</span>
+    <span class="node-text"><span class="t">${h(s.title)}</span>${status}</span>
+  </button>`;
 }
+
+let openUnits = null; // levels expanded on the Learn screen; starts with the one holding the next skill
+ACTIONS.unit = (id) => { sfx.tap(); openUnits.has(id) ? openUnits.delete(id) : openUnits.add(id); render(); };
 
 ACTIONS.skill = (id) => { sfx.tap(); startLesson('skill', id); };
 ACTIONS.mixed = (u) => { sfx.tap(); startLesson('mixed', u); };
@@ -274,49 +294,54 @@ function renderPractice() {
 // ---------- Rewards: stickers, characters, songs, themes ----------
 let rewardTab = 'stickers';
 function renderCollection() {
-  const p = store.get();
-  const seg = (id, label) => `<button class="${rewardTab === id ? 'on' : ''}" data-act="rtab" data-arg="${id}">${label}</button>`;
+  const tabs = [['stickers', '🎀', 'Stickers'], ['characters', '🧑‍🎤', 'Characters'], ['songs', '🎶', 'Songs'], ['themes', '🎨', 'Themes']];
   // Pick up anything earned outside a lesson (for example a streak that grew overnight).
   const fresh = game.claimMilestones([['char', CHARACTERS], ['song', songs.SONGS]]);
   if (fresh.length) setTimeout(() => { sfx.unlock(); toast(`New ${fresh[0].kind === 'char' ? 'character' : 'song'} unlocked: ${fresh[0].item.name}${fresh.length > 1 ? ` and ${fresh.length - 1} more` : ''}!`); }, 300);
   const body = { stickers: rewardStickers, characters: rewardCharacters, songs: rewardSongs, themes: rewardThemes }[rewardTab]();
-  return `<div class="row" style="margin-bottom:12px"><h1 class="grow">Rewards</h1></div>
-  <div class="seg" style="margin-bottom:16px">${seg('stickers', '🎀 Stickers')}${seg('characters', '🧑‍🎤 Characters')}${seg('songs', '🎶 Songs')}${seg('themes', '🎨 Themes')}</div>
+  return `<h1 class="page-title">Rewards</h1>
+  <div class="tabs" role="tablist">${tabs.map(([id, ic, label]) => `<button role="tab" aria-selected="${rewardTab === id}" class="${rewardTab === id ? 'on' : ''}" data-act="rtab" data-arg="${id}"><span>${ic}</span>${label}</button>`).join('')}</div>
   ${body}`;
 }
 ACTIONS.rtab = (id) => { sfx.tap(); songs.stop(); rewardTab = id; render(); };
 
 function lockInfo(st) {
-  return `<div class="small muted" style="margin-top:4px">${h(st.label)}${st.need ? ` · ${Math.min(st.have, st.need)}/${st.need}` : ''}</div><div class="bar gold" style="margin-top:6px;height:8px"><i style="width:${st.progress * 100}%"></i></div>`;
+  return `<div class="lock"><div class="lock-label">${h(st.label)}${st.need ? `<span>${Math.min(st.have, st.need)}/${st.need}</span>` : ''}</div><div class="bar gold"><i style="width:${st.progress * 100}%"></i></div></div>`;
 }
 
+// The progress strip at the top of each Rewards tab.
+function collected(have, total, text) {
+  return `<div class="card collected"><div class="grow"><div class="collected-n"><b>${have}</b> of ${total} collected</div><div class="muted small">${text}</div></div>
+    <div class="collected-bar"><div class="bar"><i style="width:${(have / total) * 100}%"></i></div></div></div>`;
+}
 function rewardStickers() {
   const owned = new Set(store.get().collection);
   const have = game.STICKERS.filter((s) => owned.has(s.id)).length;
-  return `<p class="muted">${have} of ${game.STICKERS.length} collected. Win a sticker in lessons, or buy a mystery one with music notes.</p>
+  return `${collected(have, game.STICKERS.length, 'Win stickers in lessons, or tap a locked one to buy a mystery sticker of that rarity.')}
   <div class="stickers">
     ${game.STICKERS.map((s) => {
       const got = owned.has(s.id);
-      return `<button class="sticker ${got ? '' : 'locked'}" style="border-color:${got ? game.RARITY_COLOUR[s.rarity] : ''}" ${got ? '' : `data-act="buy" data-arg="${s.id}"`}>
-        <div class="e">${s.e}</div><div class="n">${got ? h(s.name) : '???'}</div>
-        <div class="r" style="color:${game.RARITY_COLOUR[s.rarity]}">${got ? s.rarity : `🎵 ${game.PRICE[s.rarity]}`}</div></button>`;
+      const col = game.RARITY_COLOUR[s.rarity];
+      return got
+        ? `<div class="sticker" style="--rc:${col}"><div class="e">${s.e}</div><div class="n">${h(s.name)}</div><div class="r">${s.rarity}</div></div>`
+        : `<button class="sticker locked" style="--rc:${col}" data-act="buy" data-arg="${s.id}" aria-label="Buy a ${s.rarity} sticker"><div class="e">${s.e}</div><div class="price">🎵 ${game.PRICE[s.rarity]}</div><div class="r">${s.rarity}</div></button>`;
     }).join('')}
   </div>`;
 }
-
 function rewardCharacters() {
   const p = store.get();
   const st = game.stats();
-  return `<p class="muted">Meet the Starlight Crew. Pick a stage partner to cheer you on in every lesson, and tap a portrait to read their story. Finish lessons to unlock the next one.</p>
+  const have = CHARACTERS.filter((c) => c.unlock.free || game.owned('char', c.id)).length;
+  return `${collected(have, CHARACTERS.length, 'Meet the Starlight Crew. Tap a portrait to read their story. Finish lessons to unlock the next one.')}
   <div class="chars">${CHARACTERS.map((c) => {
     const got = c.unlock.free || game.owned('char', c.id);
     const on = p.equipped.char === c.id;
-    return `<div class="card char ${got ? '' : 'locked'}">
+    return `<div class="card char ${got ? '' : 'locked'} ${on ? 'on' : ''}">
       ${got ? `<button class="char-open" data-act="charinfo" data-arg="${c.id}" aria-label="About ${h(c.name)}">${characterImg(c, 'char-art')}</button>` : characterImg(c, 'char-art')}
-      <h3>${got ? h(c.name) : '???'}</h3><div class="small muted">${got ? h(c.role) : 'Locked'}</div>
-      ${on ? '<span class="chip good" style="margin-top:8px">Your partner</span>'
-        : got ? `<button class="btn ghost" style="margin-top:8px;min-height:44px" data-act="equipchar" data-arg="${c.id}">Choose</button>`
-        : lockInfo(game.unlockState(c, st))}
+      <div class="char-name"><h3>${got ? h(c.name) : '???'}</h3><div class="small muted">${got ? h(c.role) : 'Locked'}</div></div>
+      <div class="item-foot">${on ? '<span class="chip good">✓ Your partner</span>'
+        : got ? `<button class="btn ghost sm wide" data-act="equipchar" data-arg="${c.id}">Choose</button>`
+        : lockInfo(game.unlockState(c, st))}</div>
     </div>`;
   }).join('')}</div>`;
 }
@@ -337,14 +362,19 @@ ACTIONS.equipchar = (id) => { store.get().equipped.char = id; store.save(); sfx.
 function rewardSongs() {
   const p = store.get();
   const st = game.stats();
-  return `<p class="muted">Original chiptune tracks. Tap ▶ to listen. Your <b>victory song</b> plays when you finish a lesson.</p>
-  <div class="card">${songs.SONGS.map((sg) => {
+  const have = songs.SONGS.filter((sg) => sg.unlock.free || game.owned('song', sg.id)).length;
+  return `${collected(have, songs.SONGS.length, 'Original chiptune tracks. Tap ▶ to listen. Your victory song plays when you finish a lesson.')}
+  <div class="songs">${songs.SONGS.map((sg) => {
     const got = sg.unlock.free || game.owned('song', sg.id);
-    const on = (p.equipped.song || 'hello') === sg.id;
+    const on = p.equipped.song === sg.id;
     const u = game.unlockState(sg, st);
-    return `<div class="list-row"><button class="key" style="width:56px;min-height:56px;flex:none;${got ? '' : 'opacity:.35;pointer-events:none'}" data-act="playsong" data-arg="${sg.id}" aria-label="Play">${playing === sg.id ? '■' : '▶'}</button>
-      <div class="grow"><h3>${got ? h(sg.name) : '🔒 ' + h(sg.name)}</h3><div class="small muted">${h(sg.blurb)}</div>${got ? '' : u.buy ? '' : lockInfo(u)}</div>
-      ${on ? '<span class="chip good">Victory song</span>' : got ? `<button class="btn ghost" style="min-height:44px" data-act="equipsong" data-arg="${sg.id}">Use</button>` : u.buy ? `<button class="btn" style="min-height:44px" data-act="buysong" data-arg="${sg.id}">🎵 ${u.buy}</button>` : ''}</div>`;
+    return `<div class="card song ${got ? '' : 'locked'} ${on ? 'on' : ''}">
+      <button class="play ${playing === sg.id ? 'playing' : ''}" ${got ? `data-act="playsong" data-arg="${sg.id}"` : 'disabled'} aria-label="${playing === sg.id ? 'Stop' : 'Play'} ${h(sg.name)}">${got ? (playing === sg.id ? '■' : '▶') : '🔒'}</button>
+      <div class="song-text"><h3>${h(sg.name)}</h3><div class="small muted">${h(sg.blurb)}</div>${!got && !u.buy ? lockInfo(u) : ''}</div>
+      <div class="song-act">${on ? '<span class="chip good">✓ Victory song</span>'
+        : got ? `<button class="btn ghost sm" data-act="equipsong" data-arg="${sg.id}">Use</button>`
+        : u.buy ? `<button class="btn sm" data-act="buysong" data-arg="${sg.id}">🎵 ${u.buy}</button>` : ''}</div>
+    </div>`;
   }).join('')}</div>`;
 }
 let playing = null;
@@ -372,14 +402,19 @@ function buyItem(kind, item, after) {
 function rewardThemes() {
   const p = store.get();
   const owned = new Set(p.collection);
-  return `<div class="card">
-    ${game.THEMES.map((t) => {
-      const have = t.price === 0 || owned.has('theme:' + t.id);
-      const on = p.equipped.theme === t.id;
-      return `<div class="list-row"><span class="theme-swatch" style="background:linear-gradient(135deg, ${t.accent} 50%, ${t.accent2} 50%)"></span><div class="grow"><h3>${h(t.name)}</h3></div>
-      ${on ? '<span class="chip good">Using</span>' : have ? `<button class="btn ghost" data-act="theme" data-arg="${t.id}">Use</button>` : `<button class="btn" data-act="buytheme" data-arg="${t.id}">🎵 ${t.price}</button>`}</div>`;
-    }).join('')}
-  </div>`;
+  const have = game.THEMES.filter((t) => t.price === 0 || owned.has('theme:' + t.id)).length;
+  return `${collected(have, game.THEMES.length, 'Change the colours of the whole app. Buy new themes with music notes.')}
+  <div class="themes">${game.THEMES.map((t) => {
+    const got = t.price === 0 || owned.has('theme:' + t.id);
+    const on = p.equipped.theme === t.id;
+    return `<div class="card theme ${on ? 'on' : ''}">
+      <div class="theme-preview" style="--a:${t.accent};--b:${t.accent2}"><span class="tp-bar"></span><span class="tp-row"><i></i><i></i><i></i></span><span class="tp-btn"></span></div>
+      <h3>${h(t.name)}</h3>
+      <div class="item-foot">${on ? '<span class="chip good">✓ Using</span>'
+        : got ? `<button class="btn ghost sm wide" data-act="theme" data-arg="${t.id}">Use</button>`
+        : `<button class="btn sm wide" data-act="buytheme" data-arg="${t.id}">🎵 ${t.price}</button>`}</div>
+    </div>`;
+  }).join('')}</div>`;
 }
 ACTIONS.buy = (id) => {
   const p = store.get();
@@ -409,27 +444,37 @@ function renderProfile() {
   const rk = game.rankInfo(p.xp);
   const totalAns = Object.values(p.days).reduce((a, d) => a + d.answered, 0);
   const totalOk = Object.values(p.days).reduce((a, d) => a + d.correct, 0);
-  return `<div class="card row" style="margin-bottom:16px">${companion('mini-char')}
-    <div class="grow"><h1>${h(p.name)}</h1><div class="muted">Rank ${rk.rank} · ${p.xp} XP total</div>
-    <div class="bar" style="margin-top:8px"><i style="width:${(rk.into / rk.need) * 100}%"></i></div><div class="small muted" style="margin-top:4px">${rk.need - rk.into} XP to rank ${rk.rank + 1}</div></div></div>
-  <div class="stats" style="margin-bottom:16px">
-    <div class="stat"><b>🔥 ${p.streak.count}</b><span>Streak · best ${p.streak.best}</span></div>
-    <div class="stat"><b>${totalOk}</b><span>Right answers</span></div>
-    <div class="stat"><b>${totalAns ? Math.round((totalOk / totalAns) * 100) : 0}%</b><span>Accuracy</span></div>
+  const stat = (ic, val, label, sub) => `<div class="card mstat"><span class="mstat-ic">${ic}</span><b>${val}</b><span class="mstat-label">${label}</span>${sub ? `<span class="mstat-sub">${sub}</span>` : ''}</div>`;
+  return `<div class="card me-head">${companion('greet-face')}
+    <div class="grow">
+      <h1>${h(p.name)}</h1>
+      <div class="me-rank"><span class="chip blast">⭐ Rank ${rk.rank}</span><span class="muted small">${p.xp} XP total</span></div>
+      <div class="bar"><i style="width:${(rk.into / rk.need) * 100}%"></i></div>
+      <div class="small muted">${rk.need - rk.into} XP to rank ${rk.rank + 1}</div>
+    </div>
   </div>
-  <div class="card" style="margin-bottom:16px">
-    <div class="list-row"><div class="grow"><h3>Sound effects</h3></div><button class="switch ${p.settings.sound ? 'on' : ''}" data-act="sound"></button></div>
-    <div class="list-row"><div class="grow"><h3>Daily goal</h3><div class="muted small">XP per day</div></div>
+  <div class="mstats">
+    ${stat('🔥', p.streak.count, 'Day streak', `Best ${p.streak.best}`)}
+    ${stat('🧊', p.streak.freezes, 'Streak freezes', '1 more every 7 days')}
+    ${stat('✅', totalOk, 'Right answers', `${p.lessons} lessons`)}
+    ${stat('🎯', `${totalAns ? Math.round((totalOk / totalAns) * 100) : 0}%`, 'Accuracy', `${totalAns} answered`)}
+  </div>
+
+  <div class="psection"><h2>Settings</h2></div>
+  <div class="card settings">
+    <div class="list-row"><div class="grow"><h3>Sound</h3><div class="muted small">Sound effects, songs and Star Blaster</div></div><button class="switch ${p.settings.sound ? 'on' : ''}" data-act="sound" aria-label="Sound" aria-pressed="${p.settings.sound}"></button></div>
+    <div class="list-row"><div class="grow"><h3>Daily goal</h3><div class="muted small">XP to earn each day. 50 is about 10 minutes.</div></div>
       <div class="seg">${[30, 50, 80, 120].map((v) => `<button class="${p.dailyGoal === v ? 'on' : ''}" data-act="goal" data-arg="${v}">${v}</button>`).join('')}</div></div>
-    <div class="list-row"><div class="grow"><h3>Streak freezes</h3><div class="muted small">Saves your streak if you miss one day. You earn one every 7 days.</div></div><b>🧊 ${p.streak.freezes}</b></div>
   </div>
-  <div class="card" style="margin-bottom:16px">
-    <h3>Backup</h3>
-    <p class="muted small">Progress saves on this device automatically. Save a backup file now and then, in case the browser’s data gets cleared.</p>
-    <div class="row" style="flex-wrap:wrap"><button class="btn" data-act="backup">💾 Save backup</button><button class="btn ghost" data-act="restore">📂 Restore backup</button></div>
+
+  <div class="psection"><h2>Backup</h2></div>
+  <div class="card settings">
+    <div class="list-row"><div class="grow"><h3>Backup file</h3><div class="muted small">Progress saves on this device automatically. Save a backup now and then in case the browser’s data is cleared.</div></div>
+      <div class="me-btns"><button class="btn sm" data-act="backup">💾 Save</button><button class="btn ghost sm" data-act="restore">📂 Restore</button></div></div>
     <input type="file" id="file" accept="application/json,.json" class="hidden">
   </div>
-  <button class="btn ghost wide" data-act="parent">👪 Parent area</button>
+
+  <button class="card me-parent" data-act="parent"><span class="pf-icon place">👪</span><span class="grow"><span class="mp-title">Parent area</span><span class="muted small">Progress by level, times-table heat-map and settings. PIN protected.</span></span><span class="chev">›</span></button>
   ${credit()}`;
 }
 ACTIONS.sound = () => { const p = store.get(); p.settings.sound = !p.settings.sound; setEnabled(p.settings.sound); store.save(); sfx.tap(); render(); };

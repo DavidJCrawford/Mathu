@@ -201,8 +201,8 @@ Tone: always encouraging. Wrong answers get messages like "Close! Have a look at
    - greeting card: the chosen partner's portrait, a speech bubble, and an **Up next** button showing the next skill's icon and name with Continue (weak skills first, then the first unstarted one in level order)
    - **Today** card: daily goal ring (XP of goal, turns green with "Goal met") beside today's 3 quests, each with progress bar and note reward
    - placement banner, if not done yet
-   - the five levels (Level 0 to High School Ready), each with strand groups of skill cards: stars, "needs practice" badge, and a pulse on the next skill
-   - a mixed challenge per level
+   - **Your levels:** the five levels (Level 0 to High School Ready) as colour-coded bars showing skills started, how many need practice, stars and a progress bar. Tapping a bar opens or closes it; the level holding the next skill starts open, the rest closed
+   - inside an open level, compact skill cards grouped by strand: icon, title and a status (gold ★ stars, "Needs practice", "Up next" with a pulse, or "New"), then a mixed challenge button for that level
 3. **Lesson:**
    - quit button, progress bar, combo counter
    - stage partner avatar with the question
@@ -211,12 +211,13 @@ Tone: always encouraging. Wrong answers get messages like "Close! Have a look at
    - In landscape, the question sits on the left and the answer on the right.
 4. **Results:** score, XP, notes, daily goal and streak, rank-up, completed quests, new characters or songs, new sticker, Try again (if under 80%).
 5. **Practise:** two feature cards side by side, **Fact warm-up** (10 facts, Star Blaster best score) and **Review** (skills due, or "All caught up"; quieter button when nothing is due); a **Mixed challenge** grid with one colour-coded tile per level showing skills, stars and a progress bar; a low-key **Placement check** row at the bottom (shows the starting level and offers Retake).
-6. **Rewards:** four tabs. **Stickers** (book grid; locked ones show ??? and a price), **Characters** (locked ones blurred, with the unlock target), **Songs** (▶ to preview, choose the victory song) and **Themes**.
+6. **Rewards:** a segmented tab bar (Stickers, Characters, Songs, Themes). Each tab opens with a strip showing how many are collected, with a progress bar. **Stickers:** grid with a rarity-coloured edge; locked ones are dashed silhouettes showing their price. **Characters:** portrait cards with Choose, "Your partner" or the unlock target. **Songs:** two-column cards with a round ▶ button, Use / price / unlock progress, and "Victory song" on the chosen one. **Themes:** cards with a mini preview of the app in that theme's colours, and Use or a price.
 7. **Me:**
-   - rank and XP progress; streak, right answers and accuracy
-   - settings: sound, daily goal, streak freezes
-   - **Save backup** and **Restore backup**
-   - Parent area button
+   - header card: partner portrait, name, rank chip, XP total and progress to the next rank
+   - four stat tiles: day streak (and best), streak freezes, right answers (and lessons), accuracy (and answers)
+   - **Settings:** sound switch and daily goal (30 / 50 / 80 / 120)
+   - **Backup:** Save and Restore buttons
+   - Parent area row
    - Miku credit
 8. **Parent area** (4-digit PIN set on first use):
    - minutes, questions and accuracy this week
@@ -269,6 +270,7 @@ Time on task counts each question's time, capped at 90 s, so idle time is mostly
 
 ## 11. Changelog
 
+- **2026-12-12:** Rewards, Me and Learn tidied to match: Rewards tab bar, collected strips and card grids (theme previews, song cards); Me header, stat tiles and grouped settings; Learn levels open and close, compact skill cards with clear status. Service worker revalidates every file so a release never mixes old and new files.
 - **2026-12-12:** Practise screen tidied: feature cards for warm-up and review, level tiles for mixed challenges, placement moved to a small row at the bottom.
 - **2026-12-12:** Home hero tidied: aligned greeting and Today cards, Up next button that never wraps its label, clearer daily goal ring and quest rows, compact phone layout.
 - **2026-12-12:** Fact warm-up is 10 facts (was 15) and its description no longer claims two minutes. New Star Blaster mini game after each warm-up, with megabombs earned by right answers and a saved high score.
