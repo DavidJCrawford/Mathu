@@ -210,7 +210,7 @@ Tone: always encouraging. Wrong answers get messages like "Close! Have a look at
    - feedback bar (green or pink) with the explanation and Continue.
    - In landscape, the question sits on the left and the answer on the right.
 4. **Results:** score, XP, notes, daily goal and streak, rank-up, completed quests, new characters or songs, new sticker, Try again (if under 80%).
-5. **Practise:** Fact warm-up, Review (with count of skills due), mixed challenge per level, placement check.
+5. **Practise:** two feature cards side by side, **Fact warm-up** (10 facts, Star Blaster best score) and **Review** (skills due, or "All caught up"; quieter button when nothing is due); a **Mixed challenge** grid with one colour-coded tile per level showing skills, stars and a progress bar; a low-key **Placement check** row at the bottom (shows the starting level and offers Retake).
 6. **Rewards:** four tabs. **Stickers** (book grid; locked ones show ??? and a price), **Characters** (locked ones blurred, with the unlock target), **Songs** (▶ to preview, choose the victory song) and **Themes**.
 7. **Me:**
    - rank and XP progress; streak, right answers and accuracy
@@ -269,6 +269,7 @@ Time on task counts each question's time, capped at 90 s, so idle time is mostly
 
 ## 11. Changelog
 
+- **2026-12-12:** Practise screen tidied: feature cards for warm-up and review, level tiles for mixed challenges, placement moved to a small row at the bottom.
 - **2026-12-12:** Home hero tidied: aligned greeting and Today cards, Up next button that never wraps its label, clearer daily goal ring and quest rows, compact phone layout.
 - **2026-12-12:** Fact warm-up is 10 facts (was 15) and its description no longer claims two minutes. New Star Blaster mini game after each warm-up, with megabombs earned by right answers and a saved high score.
 - **2026-12-12:** Sections renamed Level 0–3 and High School Ready (school years shown only to parents); XP levels renamed ranks; the whole-level unlock rule is now `mastered`.

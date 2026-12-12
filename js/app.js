@@ -236,14 +236,38 @@ ACTIONS.warmup = () => { sfx.tap(); startLesson('warmup'); };
 
 // ---------- Practice ----------
 function renderPractice() {
+  const p = store.get();
   const due = SKILLS.filter((s) => learn.isDue(s.id) || learn.isWeak(s.id));
-  const opt = (act, ic, t, d, arg = '') => `<button class="card row" style="width:100%;text-align:left" data-act="${act}" data-arg="${arg}"><span style="font-size:44px">${ic}</span><div class="grow"><h3>${t}</h3><div class="muted small">${d}</div></div><span style="font-size:28px;color:var(--accent)">›</span></button>`;
-  return `<h1 style="margin-bottom:16px">Practise</h1>
-  <div class="stack">
-    ${opt('warmup', '⚡', 'Fact warm-up', '10 quick times-table and division facts, aimed at the ones you find hard. Each right answer earns a megabomb for Star Blaster.')}
-    ${opt('review', '🔁', 'Review', due.length ? `${due.length} skill${due.length > 1 ? 's' : ''} ready to review: ${due.slice(0, 4).map((s) => h(s.title)).join(', ')}${due.length > 4 ? '…' : ''}` : 'Mixed questions from skills you’ve learned, so they stick.')}
-    ${UNITS.map((u) => opt('mixed', '🎲', `Mixed: ${h(u.title)}`, `${SKILLS.filter((s) => s.unit === u.id).length} skills, mixed together`, u.id)).join('')}
-    ${opt('placement', '🎼', 'Placement check', 'Find your starting level, from Level 0 up to High School Ready.')}
+  const started = SKILLS.some((s) => (p.skills[s.id]?.level || 0) > 0);
+  const start = UNITS.find((u) => u.id === p.startUnit);
+  const feature = (act, ic, cls, title, desc, meta, cta, quiet = false) => `<div class="card pfeature">
+      <div class="pf-head"><span class="pf-icon ${cls}">${ic}</span><div><h3>${title}</h3><div class="pf-meta">${meta}</div></div></div>
+      <p class="pf-desc">${desc}</p>
+      <button class="btn wide ${quiet ? 'ghost' : ''}" data-act="${act}">${cta}</button>
+    </div>`;
+  return `<h1 class="page-title">Practise</h1>
+  <div class="pfeatures">
+    ${feature('warmup', '⚡', 'warm', 'Fact warm-up', 'Times-table and division facts, aimed at the ones you find hard.',
+      `<span class="chip mid">10 facts</span><span class="chip blast">🚀 Star Blaster${p.arcade.best ? ` · best ${p.arcade.best}` : ''}</span>`, 'Start warm-up ▶')}
+    ${feature('review', '🔁', 'rev', 'Review', due.length ? `Ready now: ${due.slice(0, 3).map((s) => h(s.title)).join(', ')}${due.length > 3 ? '…' : ''}.` : 'Questions from skills you’ve already learned, so they stick.',
+      due.length ? `<span class="chip bad">${due.length} skill${due.length > 1 ? 's' : ''} due</span>` : `<span class="chip ${started ? 'good' : 'none'}">${started ? 'All caught up' : 'Nothing to review yet'}</span>`, 'Start review ▶', !due.length)}
+  </div>
+
+  <div class="psection"><h2>Mixed challenge</h2><span class="muted small">12 questions from across one level</span></div>
+  <div class="plevels">${UNITS.map((u, i) => {
+    const pr = learn.unitProgress(u.id);
+    return `<button class="plevel u${i + 1}" data-act="mixed" data-arg="${u.id}">
+      <span class="pl-dice">🎲</span>
+      <span class="pl-title">${h(u.title)}</span>
+      <span class="pl-sub">${pr.total} skills · ⭐ ${pr.stars}/${pr.max}</span>
+      <span class="bar"><i style="width:${(pr.stars / pr.max) * 100}%"></i></span>
+    </button>`;
+  }).join('')}</div>
+
+  <div class="card pplace">
+    <span class="pf-icon place">🎼</span>
+    <div class="grow"><h3>Placement check</h3><div class="muted small">${start ? `You started at ${h(start.title)}. Take it again to check where you’re at.` : 'Find your starting level, from Level 0 up to High School Ready.'}</div></div>
+    <button class="btn ghost" data-act="placement">${start ? 'Retake' : 'Start'}</button>
   </div>`;
 }
 
