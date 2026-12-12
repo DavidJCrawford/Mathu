@@ -439,12 +439,13 @@ ACTIONS.buytheme = (id) => {
 };
 
 // ---------- Profile ----------
+const stat = (ic, val, label, sub) => `<div class="card mstat"><span class="mstat-ic">${ic}</span><b>${val}</b><span class="mstat-label">${label}</span>${sub ? `<span class="mstat-sub">${sub}</span>` : ''}</div>`;
+
 function renderProfile() {
   const p = store.get();
   const rk = game.rankInfo(p.xp);
   const totalAns = Object.values(p.days).reduce((a, d) => a + d.answered, 0);
   const totalOk = Object.values(p.days).reduce((a, d) => a + d.correct, 0);
-  const stat = (ic, val, label, sub) => `<div class="card mstat"><span class="mstat-ic">${ic}</span><b>${val}</b><span class="mstat-label">${label}</span>${sub ? `<span class="mstat-sub">${sub}</span>` : ''}</div>`;
   return `<div class="card me-head">${companion('greet-face')}
     <div class="grow">
       <h1>${h(p.name)}</h1>
@@ -495,81 +496,130 @@ ACTIONS.restore = () => {
 ACTIONS.parent = () => {
   const p = store.get();
   if (parentUnlocked) { tab = 'parent'; return render(); }
-  pinPad(p.parent.pin ? 'Enter parent PIN' : 'Set a 4-digit parent PIN', (pin) => {
+  pinPad(p.parent.pin ? 'Enter parent PIN' : 'Set a parent PIN', (pin) => {
     if (!p.parent.pin) { p.parent.pin = pin; store.save(); }
     else if (pin !== p.parent.pin) { toast('Wrong PIN'); return false; }
-    parentUnlocked = true; tab = 'parent'; render(); return true;
-  });
+    parentUnlocked = true; tab = 'parent'; render(); window.scrollTo(0, 0); return true;
+  }, p.parent.pin ? '' : 'Choose 4 digits. You’ll need them to open the parent area.');
 };
 
-function pinPad(title, done) {
+function pinPad(title, done, note = '') {
   let pin = '';
-  modal(`<div class="center stack"><h2>${title}</h2><div class="answer-box" id="pin" style="margin:0 auto">····</div>
-    <div class="keypad" style="grid-template-columns:repeat(3,1fr);max-width:320px">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 'C', 0, '⌫'].map((k) => `<button class="key" data-k="${k}">${k}</button>`).join('')}</div></div>`, (el, close) => {
-    const show = () => el.querySelector('#pin').textContent = '•'.repeat(pin.length) + '·'.repeat(4 - pin.length);
+  modal(`<div class="pinpad"><span class="pf-icon place">🔒</span><h2>${title}</h2>${note ? `<p class="muted small">${note}</p>` : ''}
+    <div class="pin-dots" id="pin">${'<i></i>'.repeat(4)}</div>
+    <div class="pin-keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 'C', 0, '⌫'].map((k) => `<button class="key ${typeof k === 'string' ? 'fn' : ''}" data-k="${k}">${k}</button>`).join('')}</div>
+    <button class="btn ghost wide" data-k="cancel">Cancel</button></div>`, (el, close) => {
+    const dots = el.querySelector('#pin');
+    const show = () => dots.querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i < pin.length));
     el.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => {
       const k = b.dataset.k;
+      if (k === 'cancel') return close();
       if (k === 'C') pin = ''; else if (k === '⌫') pin = pin.slice(0, -1); else if (pin.length < 4) pin += k;
       show();
-      if (pin.length === 4) { if (done(pin) !== false) close(); else { pin = ''; show(); } }
+      if (pin.length === 4) {
+        if (done(pin) !== false) close();
+        else { pin = ''; dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake'); setTimeout(show, 300); }
+      }
     });
   });
 }
 
 // ---------- Parent ----------
+let openReport = new Set();
+ACTIONS.report = (id) => { sfx.tap(); openReport.has(id) ? openReport.delete(id) : openReport.add(id); render(); };
+const shortDate = (k) => k ? new Date(k + 'T12:00').toLocaleDateString('en-NZ', { day: 'numeric', month: 'short' }) : '–';
+
 function renderParent() {
   const p = store.get();
   const days = [];
-  for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const k = store.today(d); days.push([k, p.days[k] || { xp: 0, seconds: 0, correct: 0, answered: 0 }]); }
+  for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const k = store.today(d); days.push([k, p.days[k] || { xp: 0, seconds: 0, correct: 0, answered: 0 }, d]); }
   const maxMin = Math.max(10, ...days.map(([, d]) => d.seconds / 60));
-  const chart = `<div style="display:flex;align-items:flex-end;gap:6px;height:140px;padding-top:10px">${days.map(([k, d]) => {
-    const m = d.seconds / 60;
-    return `<div style="flex:1;text-align:center"><div title="${Math.round(m)} min" style="height:${(m / maxMin) * 110}px;min-height:${m ? 4 : 2}px;background:${d.xp >= p.dailyGoal ? 'var(--accent)' : 'var(--line)'};border-radius:6px 6px 2px 2px"></div><div class="small muted" style="font-size:11px">${k.slice(8)}</div></div>`;
+  const chart = `<div class="pchart">${days.map(([k, d, dt], i) => {
+    const m = Math.round(d.seconds / 60);
+    const met = d.xp >= p.dailyGoal;
+    return `<div class="pc-col ${i === days.length - 1 ? 'pc-today' : ''}" title="${shortDate(k)}: ${m} min, ${d.xp} XP">
+      <span class="pc-val">${m || ''}</span>
+      <div class="pc-track"><i class="${met ? 'met' : d.seconds ? 'some' : ''}" style="height:${d.seconds ? Math.max(6, (d.seconds / 60 / maxMin) * 100) : 0}%"></i></div>
+      <span class="pc-day">${dt.toLocaleDateString('en-NZ', { weekday: 'narrow' })}</span><span class="pc-date">${dt.getDate()}</span></div>`;
   }).join('')}</div>`;
-  const week = days.slice(7).reduce((a, [, d]) => ({ min: a.min + d.seconds / 60, ok: a.ok + d.correct, n: a.n + d.answered }), { min: 0, ok: 0, n: 0 });
+  const week = days.slice(7).reduce((a, [, d]) => ({ min: a.min + d.seconds / 60, ok: a.ok + d.correct, n: a.n + d.answered, days: a.days + (d.answered ? 1 : 0) }), { min: 0, ok: 0, n: 0, days: 0 });
 
   const chip = (id) => {
     const a = learn.accuracy(id);
-    if (a == null) return '<span class="chip none">not started</span>';
+    if (a == null) return '<span class="chip none">–</span>';
     const c = a >= 0.85 ? 'good' : a >= 0.65 ? 'mid' : 'bad';
     return `<span class="chip ${c}">${Math.round(a * 100)}%</span>`;
   };
+  const stars = (n) => `<span class="rstars">${'<b>★</b>'.repeat(n)}${'<i>★</i>'.repeat(3 - n)}</span>`;
   const weak = SKILLS.filter((s) => learn.isWeak(s.id));
-  const tables = UNITS.map((u) => `<h3 style="margin:22px 0 8px">${h(u.title)} <span class="small muted">(${h(u.years)})</span></h3>
-    <table class="report"><tr><th>Skill</th><th>Strand</th><th>Stars</th><th>Recent accuracy</th><th>Answered</th><th>Last</th></tr>
-    ${SKILLS.filter((s) => s.unit === u.id).map((s) => { const st = p.skills[s.id]; return `<tr><td>${s.icon} ${h(s.title)}<div class="small muted">${h(s.curriculum || '')}</div></td><td class="small">${h(s.strand)}</td><td>${'⭐'.repeat(st?.level || 0) || '–'}</td><td>${chip(s.id)}</td><td>${st?.attempts || 0}</td><td class="small">${st?.last || '–'}</td></tr>`; }).join('')}
-    </table>`).join('');
 
-  let grid = '<table class="report" style="text-align:center;font-size:13px"><tr><th>×</th>';
-  for (let b = 2; b <= 12; b++) grid += `<th style="text-align:center">${b}</th>`;
+  const levels = UNITS.map((u, ui) => {
+    const list = SKILLS.filter((s) => s.unit === u.id);
+    const started = list.filter((s) => p.skills[s.id]?.attempts).length;
+    const got = list.reduce((a, s) => a + (p.skills[s.id]?.level || 0), 0);
+    const open = openReport.has(u.id);
+    const strands = [...new Set(list.map((s) => s.strand))];
+    return `<div class="card rlevel ${open ? 'open' : ''}">
+      <button class="rl-head" data-act="report" data-arg="${u.id}" aria-expanded="${open}">
+        <span class="rl-dot u${ui + 1}"></span>
+        <span class="grow"><span class="rl-title">${h(u.title)}</span><span class="muted small">${h(u.years)} · ${started} of ${list.length} started</span></span>
+        <span class="rl-stars">★ ${got}/${list.length * 3}</span><span class="unit-chev">⌄</span>
+      </button>
+      ${open ? `<div class="rl-body"><table class="report">
+        <thead><tr><th>Skill</th><th>Stars</th><th>Recent</th><th class="num">Answered</th><th>Last</th></tr></thead>
+        ${strands.map((st) => `<tbody><tr class="rl-strand"><th colspan="5">${h(st)}</th></tr>${list.filter((s) => s.strand === st).map((s) => { const sk = p.skills[s.id]; return `<tr>
+          <td><div class="rs-name"><span>${s.icon}</span><div><b>${h(s.title)}</b><div class="small muted">${h(s.curriculum || '')}</div></div></div></td>
+          <td>${stars(sk?.level || 0)}</td><td>${chip(s.id)}</td><td class="num">${sk?.attempts || 0}</td><td class="small nowrap">${shortDate(sk?.last)}</td></tr>`; }).join('')}</tbody>`).join('')}
+      </table></div>` : ''}
+    </div>`;
+  }).join('');
+
+  let grid = '<table class="heat"><tr><th>×</th>';
+  for (let b = 2; b <= 12; b++) grid += `<th>${b}</th>`;
   grid += '</tr>';
   for (let a = 2; a <= 12; a++) {
     grid += `<tr><th>${a}</th>`;
     for (let b = 2; b <= 12; b++) {
       const sc = factScore(a, b);
-      const bg = sc == null ? '#f1f4f6' : sc > 0.8 ? '#bfeedd' : sc > 0.55 ? '#ffe7a8' : '#ffc4c6';
-      grid += `<td style="background:${bg};padding:6px 2px;text-align:center;border:1px solid #fff">${a * b}</td>`;
+      grid += `<td class="${sc == null ? '' : sc > 0.8 ? 'hg' : sc > 0.55 ? 'hm' : 'hb'}" title="${a} × ${b} = ${a * b}">${a * b}</td>`;
     }
     grid += '</tr>';
   }
   grid += '</table>';
 
-  return `<div class="row" style="margin-bottom:16px"><h1 class="grow">Parent area</h1><button class="btn ghost" data-act="leaveparent">Done</button></div>
-  <div class="stats" style="margin-bottom:16px">
-    <div class="stat"><b>${Math.round(week.min)}</b><span>Minutes this week</span></div>
-    <div class="stat"><b>${week.n}</b><span>Questions this week</span></div>
-    <div class="stat"><b>${week.n ? Math.round((week.ok / week.n) * 100) : 0}%</b><span>Accuracy this week</span></div>
+  return `<div class="page-head"><div class="grow"><h1 class="page-title">Parent area</h1><p class="muted">How ${h(p.name || 'she')} is getting on</p></div><button class="btn ghost sm" data-act="leaveparent">Done</button></div>
+  <div class="mstats">
+    ${stat('⏱', Math.round(week.min), 'Minutes', 'Last 7 days')}
+    ${stat('📅', `${week.days}/7`, 'Days practised', 'Last 7 days')}
+    ${stat('✏️', week.n, 'Questions', 'Last 7 days')}
+    ${stat('🎯', `${week.n ? Math.round((week.ok / week.n) * 100) : 0}%`, 'Accuracy', 'Last 7 days')}
   </div>
-  <div class="card" style="margin-bottom:16px"><h3>Minutes per day (last 14 days)</h3><div class="small muted">Teal bars are days she met her ${p.dailyGoal} XP goal.</div>${chart}</div>
-  <div class="card" style="margin-bottom:16px"><h3>Needs attention</h3>
-    ${weak.length ? weak.map((s) => `<div class="list-row"><span style="font-size:26px">${s.icon}</span><div class="grow"><b>${h(s.title)}</b><div class="small muted">${h(s.curriculum || s.strand)}</div></div>${chip(s.id)}</div>`).join('') : '<p class="muted">Nothing below 70% recent accuracy. 🎉</p>'}
+
+  <div class="psection"><h2>Last 14 days</h2></div>
+  <div class="card pcard">
+    <div class="legend"><span><i class="met"></i>Met the ${p.dailyGoal} XP goal</span><span><i class="some"></i>Practised</span><span class="muted">Minutes per day</span></div>
+    ${chart}
   </div>
-  <div class="card" style="margin-bottom:16px;overflow-x:auto"><h3>Times-table fluency</h3><div class="small muted" style="margin-bottom:8px">Green: quick and accurate. Yellow: slow or shaky. Red: often wrong. Grey: not seen yet.</div>${grid}</div>
-  <div class="card" style="overflow-x:auto"><h3>All skills</h3>${tables}</div>
-  <div class="card" style="margin-top:16px"><h3>Settings</h3>
-    <div class="list-row"><div class="grow">Change parent PIN</div><button class="btn ghost" data-act="newpin">Change</button></div>
-    <div class="list-row"><div class="grow">Re-run placement check</div><button class="btn ghost" data-act="placement">Start</button></div>
-    <div class="list-row"><div class="grow"><b style="color:var(--bad)">Reset all progress</b><div class="small muted">Save a backup first. This can’t be undone.</div></div><button class="btn bad" data-act="wipe">Reset</button></div>
+
+  <div class="psection"><h2>Needs attention</h2><span class="muted small">Under 70% recent accuracy</span></div>
+  <div class="card settings">
+    ${weak.length ? weak.map((s) => `<div class="list-row"><span class="pf-icon place">${s.icon}</span><div class="grow"><h3>${h(s.title)}</h3><div class="small muted">${h(s.curriculum || s.strand)}</div></div>${chip(s.id)}</div>`).join('') : '<div class="list-row"><span class="pf-icon">🎉</span><div class="grow muted">Nothing needs extra practice right now.</div></div>'}
+  </div>
+
+  <div class="psection"><h2>Times-table fluency</h2></div>
+  <div class="card pcard">
+    <div class="legend"><span><i class="hg"></i>Quick and accurate</span><span><i class="hm"></i>Slow or shaky</span><span><i class="hb"></i>Often wrong</span><span><i></i>Not seen yet</span></div>
+    <div class="heat-wrap">${grid}</div>
+  </div>
+
+  <div class="psection"><h2>All skills</h2><span class="muted small">Tap a level to see each skill</span></div>
+  <div class="rlevels">${levels}</div>
+
+  <div class="psection"><h2>Settings</h2></div>
+  <div class="card settings">
+    <div class="list-row"><div class="grow"><h3>Parent PIN</h3><div class="small muted">Change the 4 digits that open this area.</div></div><button class="btn ghost sm" data-act="newpin">Change</button></div>
+    <div class="list-row"><div class="grow"><h3>Placement check</h3><div class="small muted">Re-run the check to move her starting level.</div></div><button class="btn ghost sm" data-act="placement">Start</button></div>
+    <div class="list-row"><div class="grow"><h3 style="color:var(--bad)">Reset all progress</h3><div class="small muted">Save a backup first. This can’t be undone.</div></div><button class="btn bad sm" data-act="wipe">Reset</button></div>
   </div>`;
 }
 ACTIONS.leaveparent = () => { parentUnlocked = false; tab = 'profile'; render(); };

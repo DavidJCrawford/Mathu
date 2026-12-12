@@ -220,12 +220,13 @@ Tone: always encouraging. Wrong answers get messages like "Close! Have a look at
    - Parent area row
    - Miku credit
 8. **Parent area** (4-digit PIN set on first use):
-   - minutes, questions and accuracy this week
-   - 14-day minutes chart (teal when the goal was met)
-   - "Needs attention" list
-   - **times-table fluency heat-map**
-   - every skill by level (with its school year) with stars, recent accuracy, attempts and last practised, plus the curriculum line
-   - change PIN, re-run placement, reset all progress
+   - PIN pad: four dots that fill as digits are typed, a shake on a wrong PIN, and Cancel
+   - header with Done; four stat tiles for the last 7 days: minutes, days practised, questions, accuracy
+   - **Last 14 days:** a bar per day with weekday and date, minutes above each bar; full teal when the daily goal was met, light teal when she practised; today outlined
+   - **Needs attention:** skills under 70% recent accuracy, or a "nothing needs extra practice" row
+   - **Times-table fluency** heat-map with a colour legend
+   - **All skills:** one row per level (colour dot, school year, skills started, stars) that opens to a table grouped by strand: stars, recent accuracy, answers and last practised, plus the curriculum line. On phones the table shows skill, stars and accuracy only
+   - **Settings:** change PIN, re-run placement, reset all progress
 
 ## 8. Data stored on the device
 
@@ -270,6 +271,7 @@ Time on task counts each question's time, capped at 90 s, so idle time is mostly
 
 ## 11. Changelog
 
+- **2026-12-12:** Parent area tidied: PIN dots and Cancel, stat tiles including days practised, labelled 14-day chart, legend for the heat-map, collapsible skills report grouped by strand, settings rows with descriptions.
 - **2026-12-12:** Lesson and results screens tidied: question and answer cards, question count, full-width feedback footer with ✓/✗ badge; results stat tiles (now with time), one earned-items list and a compact Star Blaster card.
 - **2026-12-12:** Rewards, Me and Learn tidied to match: Rewards tab bar, collected strips and card grids (theme previews, song cards); Me header, stat tiles and grouped settings; Learn levels open and close, compact skill cards with clear status. Service worker revalidates every file so a release never mixes old and new files.
 - **2026-12-12:** Practise screen tidied: feature cards for warm-up and review, level tiles for mixed challenges, placement moved to a small row at the bottom.
