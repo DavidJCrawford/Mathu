@@ -263,6 +263,9 @@ table.mini th { background: var(--accent-soft); }
 .char .bar { width: 100%; }
 .char-art { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; object-position: 50% 10%; border: 4px solid var(--accent); background: white; }
 .char-open { border: 0; background: none; padding: 0; cursor: pointer; border-radius: 50%; }
-.char-full { width: min(320px, 100%); aspect-ratio: 1; object-fit: contain; margin: 0 auto; display: block; }
+.char-full { height: min(300px, 32vh); max-width: 100%; aspect-ratio: 1; object-fit: contain; margin: 0 auto; display: block; }
+.char-modal > * + * { margin-top: 10px; }
+.char-btns { display: flex; gap: 10px; }
+.char-btns .btn { flex: 1; }
 .char.locked .char-art { filter: grayscale(1) blur(2px) opacity(.45); border-color: var(--line); }
 .mini-char { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: 50% 10%; border: 3px solid var(--accent); background: white; flex: none; }

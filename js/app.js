@@ -282,11 +282,10 @@ function rewardCharacters() {
 ACTIONS.charinfo = (id) => {
   const c = CHARACTERS.find((x) => x.id === id);
   const on = store.get().equipped.char === id;
-  modal(`<div class="center stack"><img class="char-full" src="${c.art}" alt="${h(c.name)}">
+  modal(`<div class="center stack char-modal"><img class="char-full" src="${c.art}" alt="${h(c.name)}">
     <h2>${h(c.name)}</h2><span class="chip">${h(c.role)}</span>
     <p style="text-align:left">${h(c.story)}</p>
-    ${on ? '' : '<button class="btn wide" data-m="pick">Make my partner</button>'}
-    <button class="btn ghost wide" data-m="ok">Close</button></div>`, (el, close) => {
+    <div class="char-btns"><button class="btn ghost" data-m="ok">Close</button>${on ? '' : '<button class="btn" data-m="pick">Choose</button>'}</div></div>`, (el, close) => {
     el.querySelector('[data-m=ok]').onclick = close;
     const pick = el.querySelector('[data-m=pick]');
     if (pick) pick.onclick = () => { close(); ACTIONS.equipchar(id); };
