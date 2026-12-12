@@ -211,7 +211,7 @@ Tone: always encouraging. Wrong answers get messages like "Close! Have a look at
 1. **Welcome:** Miku, name, daily goal, restore from backup, then the placement check offer.
 2. **Learn (home):**
    - greeting card: the chosen partner's portrait, a speech bubble, and an **Up next** button showing the next skill's icon and name with Continue (weak skills first, then the first unstarted one in level order)
-   - **Today** card: daily goal ring (XP of goal, turns green with "Goal met") beside today's 3 quests, each with a progress bar and note reward; the warm-up and review quests have a **Go** button that starts them. On phones the ring sits above the quests
+   - **Today** card: daily goal ring (XP of goal, turns green with "Goal met") beside today's 3 quests, each with a progress bar and note reward; each quest has a **Go** button until it is done: warm-up and review start straight away; "Finish 2 lessons" opens the level holding the Up next skill, scrolls to its card and pulses it. On phones the ring sits above the quests
    - **Star Cruiser unlocked!** banner once the daily goal is met, until she has flown that day
    - placement banner, if not done yet
    - **Your levels:** the five levels (Level 0 to High School Ready) as colour-coded bars showing skills started, how many need practice, stars and a progress bar. Tapping a bar opens or closes it; the level holding the next skill starts open, the rest closed
@@ -284,6 +284,7 @@ Time on task counts each question's time, capped at 90 s, so idle time is mostly
 
 ## 11. Changelog
 
+- **2026-12-12:** "Finish 2 lessons" quest gets a Go button that scrolls to the Up next skill.
 - **2026-12-12:** Added **Star Cruiser** (5.8), a cave-flying mini game unlocked once a day by the daily goal. Daily quests are now the same three in a set order (warm-up, 2 lessons, review), with Go buttons for the warm-up and review. Only skill lessons and mixed challenges count towards "Finish 2 lessons".
 - **2026-12-12:** Parent area tidied: PIN dots and Cancel, stat tiles including days practised, labelled 14-day chart, legend for the heat-map, collapsible skills report grouped by strand, settings rows with descriptions.
 - **2026-12-12:** Lesson and results screens tidied: question and answer cards, question count, full-width feedback footer with ✓/✗ badge; results stat tiles (now with time), one earned-items list and a compact Star Blaster card.

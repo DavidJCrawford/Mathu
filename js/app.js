@@ -255,7 +255,19 @@ ACTIONS.review = () => {
   startLesson('review');
 };
 ACTIONS.warmup = () => { sfx.tap(); startLesson('warmup'); };
-const QUEST_GO = { warmup: true, review: true };
+const QUEST_GO = { warmup: true, lessons: true, review: true };
+// "Finish 2 lessons" Go: open the level holding the Up next skill and scroll to its card.
+ACTIONS.lessons = () => {
+  sfx.tap();
+  const next = learn.nextSkill();
+  openUnits ||= new Set();
+  openUnits.add(skillById(next).unit);
+  render();
+  const el = $app.querySelector('.node.next');
+  if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.remove('spot'); void el.offsetWidth; el.classList.add('spot');
+};
 
 // Star Cruiser: one flight a day, once the daily goal is met. onDone runs after the game closes.
 function launchCruiser(onDone) {

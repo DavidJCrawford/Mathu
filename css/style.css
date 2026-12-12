@@ -433,6 +433,8 @@ table.mini th { background: var(--accent-soft); }
 .stars b { color: var(--gold); font-weight: 400; } .stars i { color: #dde3e8; font-style: normal; }
 .chip.next { background: var(--accent); color: white; }
 .node.next { border-color: var(--accent); box-shadow: 0 3px 0 var(--accent); animation: pulse 2s infinite; }
+.node.next.spot { animation: spot 0.6s ease 0.3s 3, pulse 2s 2.1s infinite; }
+@keyframes spot { 50% { transform: scale(1.04); box-shadow: 0 3px 0 var(--accent), 0 0 0 10px color-mix(in srgb, var(--accent) 30%, transparent); } }
 .unit-mix { margin-top: 16px; width: 100%; }
 @media (max-width: 480px) { .unit-head { padding: 14px 16px 20px; gap: 10px; } .unit-title h2 { font-size: 21px; } .unit-sub { font-size: 13px; } .uprog { font-size: 14px; padding: 5px 10px; } .unit-bar { left: 16px; right: 16px; } .nodes { grid-template-columns: 1fr; gap: 8px; } .node { min-height: 64px; padding: 10px 12px; } .node .disc { width: 42px; height: 42px; font-size: 20px; } }
 
