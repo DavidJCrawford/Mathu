@@ -26,6 +26,7 @@ function blank() {
     settings: { sound: true, music: false },
     parent: { pin: null },
     lessons: 0,            // lessons finished, ever (unlocks characters)
+    arcade: { best: 0, plays: 0 }, // Star Blaster, played after each Fact warm-up
     history: [],           // recent lessons { at, skill, correct, total, seconds }
   };
 }

@@ -8,6 +8,7 @@ import { genFact, recordFact, factScore } from './facts.js';
 import { parseAnswer, near, pick, fmt } from './util.js';
 import * as songs from './songs.js';
 import { CHARACTERS, characterImg } from './characters.js';
+import { playArcade } from './arcade.js';
 
 const $app = document.getElementById('app');
 let tab = 'learn';
@@ -223,7 +224,7 @@ function renderPractice() {
   const opt = (act, ic, t, d, arg = '') => `<button class="card row" style="width:100%;text-align:left" data-act="${act}" data-arg="${arg}"><span style="font-size:44px">${ic}</span><div class="grow"><h3>${t}</h3><div class="muted small">${d}</div></div><span style="font-size:28px;color:var(--accent)">›</span></button>`;
   return `<h1 style="margin-bottom:16px">Practise</h1>
   <div class="stack">
-    ${opt('warmup', '⚡', 'Fact warm-up', 'Two minutes on times-table and division facts. It picks the facts you find hard and shows a quick strategy for each.')}
+    ${opt('warmup', '⚡', 'Fact warm-up', '10 quick times-table and division facts, aimed at the ones you find hard. Each right answer earns a megabomb for Star Blaster.')}
     ${opt('review', '🔁', 'Review', due.length ? `${due.length} skill${due.length > 1 ? 's' : ''} ready to review: ${due.slice(0, 4).map((s) => h(s.title)).join(', ')}${due.length > 4 ? '…' : ''}` : 'Mixed questions from skills you’ve learned, so they stick.')}
     ${UNITS.map((u) => opt('mixed', '🎲', `Mixed: ${h(u.title)}`, `${SKILLS.filter((s) => s.unit === u.id).length} skills, mixed together`, u.id)).join('')}
     ${opt('placement', '🎼', 'Placement check', 'Find your starting level, from Level 0 up to High School Ready.')}
@@ -501,7 +502,7 @@ function startLesson(mode, arg) {
   else if (mode === 'review') { qs = learn.buildReview(); title = 'Review'; }
   else if (mode === 'mixed') { qs = learn.buildMixed(arg); title = 'Mixed challenge'; }
   else if (mode === 'placement') { qs = learn.placementBlock(UNITS[0].id); title = 'Placement check'; }
-  else if (mode === 'warmup') { qs = Array.from({ length: 15 }, () => genFact()); title = 'Fact warm-up'; }
+  else if (mode === 'warmup') { qs = Array.from({ length: 10 }, () => genFact()); title = 'Fact warm-up'; }
   if (!qs || !qs.length) return;
   lesson = {
     mode, arg, title, qs, i: 0, total: qs.length,
@@ -728,13 +729,32 @@ function renderResults() {
     ${r.quests.map((q) => `<div class="card">🎯 Quest complete: <b>${h(q.text)}</b> +${q.reward} 🎵</div>`).join('')}
     ${(r.unlocked || []).map((u) => `<div class="card row">${u.kind === 'char' ? characterImg(u.item, 'mini-char') : '<span style="font-size:44px">🎶</span>'}<div class="grow" style="text-align:left"><h3>New ${u.kind === 'char' ? 'character' : 'song'} unlocked: ${h(u.item.name)}</h3><div class="small muted">Find it in Rewards.</div></div></div>`).join('')}
     ${r.sticker ? `<div class="card"><div class="sticker-reveal">${r.sticker.e}</div><h3>New sticker: ${h(r.sticker.name)}</h3><div class="small" style="color:${game.RARITY_COLOUR[r.sticker.rarity]};font-weight:800;text-transform:uppercase">${r.sticker.rarity}</div></div>` : ''}
-    <button class="btn wide" id="done">Continue</button>
+    ${L.mode === 'warmup' ? blasterCard(L) : ''}
+    <button class="btn ${L.mode === 'warmup' && r.played == null ? 'ghost' : ''} wide" id="done">Continue</button>
     ${L.mode === 'skill' && pct < 80 ? `<button class="btn ghost wide" id="again">Try again</button>` : ''}
   </div></main>`;
-  if (r.sticker) setTimeout(() => sfx.unlock(), 500);
+  if (r.sticker && r.played == null) setTimeout(() => sfx.unlock(), 500);
   document.getElementById('done').onclick = () => { songs.stop(); lesson = null; tab = 'learn'; render(); window.scrollTo(0, 0); };
   const again = document.getElementById('again');
   if (again) again.onclick = () => { songs.stop(); startLesson('skill', L.arg); };
+  const blast = document.getElementById('blast');
+  if (blast) blast.onclick = () => {
+    songs.stop();
+    const p = store.get();
+    playArcade({
+      bombs: L.correct, best: p.arcade.best,
+      onEnd: (score) => { p.arcade.plays++; p.arcade.best = Math.max(p.arcade.best, score); store.save(); r.played = score; renderLesson(); },
+    });
+  };
+}
+
+// One game of Star Blaster per warm-up, with a megabomb per fact right first time.
+function blasterCard(L) {
+  const r = L.res, best = store.get().arcade.best;
+  if (r.played != null) return `<div class="card blaster"><h3>🚀 Star Blaster</h3><div class="small">You scored <b>${r.played}</b> · High score <b>${best}</b></div><div class="small">Do another Fact warm-up to play again.</div></div>`;
+  return `<div class="card blaster stack"><h3>🚀 Star Blaster unlocked!</h3>
+    <div class="small">You earned <b>${L.correct} megabomb${L.correct === 1 ? '' : 's'}</b>, one for each fact you got right first time.${best ? ` High score: <b>${best}</b>.` : ''}</div>
+    <button class="btn pink wide" id="blast">Play Star Blaster</button></div>`;
 }
 
 // Hardware keyboard support (Magic Keyboard / Smart Keyboard)

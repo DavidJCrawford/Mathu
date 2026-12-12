@@ -42,3 +42,52 @@ export const sfx = {
   }),
   unlock: () => play(() => { [N.G5, N.B5, N.D5 * 2, N.G5 * 2].forEach((f, i) => tone(f, i * 0.09, 0.3, 'sine', 0.15)); }),
 };
+
+// ---------- Star Blaster sound effects ----------
+let noiseBuf = null;
+function noise(start, dur, gain, from, to) {
+  const c = ac();
+  if (!noiseBuf) {
+    noiseBuf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const src = c.createBufferSource();
+  src.buffer = noiseBuf;
+  const f = c.createBiquadFilter();
+  f.type = 'lowpass';
+  const g = c.createGain();
+  const t = c.currentTime + start;
+  f.frequency.setValueAtTime(from, t);
+  f.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(gain, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f).connect(g).connect(c.destination);
+  src.start(t);
+  src.stop(t + dur + 0.05);
+}
+
+function sweep(from, to, start, dur, type, gain) {
+  const c = ac();
+  const o = c.createOscillator();
+  const g = c.createGain();
+  const t = c.currentTime + start;
+  o.type = type;
+  o.frequency.setValueAtTime(from, t);
+  o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(gain, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(c.destination);
+  o.start(t);
+  o.stop(t + dur + 0.05);
+}
+
+export const arcadeSfx = {
+  shoot: () => play(() => sweep(1500, 350, 0, 0.09, 'square', 0.035)),
+  boom: () => play(() => noise(0, 0.25, 0.14, 3000, 200)),
+  hit: () => play(() => { noise(0, 0.7, 0.25, 1800, 60); sweep(420, 50, 0, 0.6, 'sawtooth', 0.07); }),
+  megabomb: () => play(() => { noise(0, 1.4, 0.35, 5000, 50); sweep(110, 30, 0, 1.2, 'sawtooth', 0.14); [N.C6, N.G5, N.E5, N.C5].forEach((f, i) => tone(f, i * 0.07, 0.2, 'square', 0.05)); }),
+  bonus: () => play(() => [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => tone(f, i * 0.05, 0.12, 'square', 0.06))),
+  wave: () => play(() => [N.G4, N.C5, N.E5, N.G5, N.C6].forEach((f, i) => tone(f, i * 0.08, 0.16, 'square', 0.06))),
+  over: () => play(() => [N.G5, N.E5, N.C5, N.G4].forEach((f, i) => tone(f, i * 0.2, 0.35, 'triangle', 0.14))),
+};

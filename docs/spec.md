@@ -149,17 +149,30 @@ The result ("You're starting in Level 2") shows on the results screen and is sav
 
 ### 5.5 Fact warm-up (times tables without rote)
 
-- 15 quick ×/÷ facts (2–12), **weighted toward facts she gets wrong or answers slowly**. ×10 facts are rarer.
+- 10 quick ×/÷ facts (2–12), **weighted toward facts she gets wrong or answers slowly**. ×10 facts are rarer. Up to 4 missed facts are re-asked at the end.
+- Untimed: there's no clock. Answer speed is recorded quietly per fact (under about 3.5 s counts as fast) and slow facts come up more often.
 - A miss shows a **strategy** instead of "just remember it":
   - ×4: double, double again
   - ×9: ×10 then take one away
   - ×6: 5 lots plus 1 more
   - and similar for the others.
 - Speed and accuracy per fact feed a 12 × 12 heat-map in the Parent area.
+- Finishing a warm-up unlocks **one game of Star Blaster** (5.7).
 
 ### 5.6 Mixed challenge
 
 12 questions from across a level, at each skill's current level. Good practice before a school assessment.
+
+### 5.7 Star Blaster (mini game after the Fact warm-up)
+
+A colourful retro space shooter in original pixel art (`js/arcade.js`), played full screen from the warm-up results.
+
+- **Megabombs:** one for each warm-up fact right first time (0–10). A megabomb clears every enemy and enemy shot on screen with a flash and shockwave, and scores them all.
+- **Play:** 5 rows × 8 enemies march side to side and drop at the edges, speeding up as they thin out; the lowest enemy in a random column fires back. A rainbow saucer crosses the top every 14–24 s for 100–300 points. Each wave starts lower and faster.
+- **Scoring:** 10–50 per enemy by row (+5 per wave), +100 × wave for clearing a wave. 3 lives, an extra life every 2,000 points (up to 5). Game over when lives run out or the enemies reach the ship.
+- **Controls:** ◀ ▶ or A / D, Space to fire (hold for auto-fire), B for a megabomb, Esc or ⏸ to pause; on a touchscreen, on-screen buttons or drag on the playfield to steer and fire. Pauses when the tab is hidden.
+- **High score:** saved in the profile (`arcade: { best, plays }`) and shown on the start screen, the game-over screen and the warm-up results.
+- **One game per warm-up**, so the game stays a reward for practice.
 
 ## 6. Gamification
 
@@ -226,7 +239,7 @@ Tone: always encouraging. Wrong answers get messages like "Close! Have a look at
   facts: { 'axb': { seen, wrong, ms } },
   collection: [stickerId | 'theme:id' | 'char:id' | 'song:id'], equipped: { theme, char, song },
   quests: { date, list: [{ kind, text, target, progress, done, reward }] },
-  placementDone, startUnit, settings: { sound }, parent: { pin }, lessons (lifetime count), history: [last 100 lessons]
+  placementDone, startUnit, settings: { sound }, parent: { pin }, lessons (lifetime count), arcade: { best, plays }, history: [last 100 lessons]
 }
 ```
 
@@ -256,6 +269,7 @@ Time on task counts each question's time, capped at 90 s, so idle time is mostly
 
 ## 11. Changelog
 
+- **2026-12-12:** Fact warm-up is 10 facts (was 15) and its description no longer claims two minutes. New Star Blaster mini game after each warm-up, with megabombs earned by right answers and a saved high score.
 - **2026-12-12:** Sections renamed Level 0–3 and High School Ready (school years shown only to parents); XP levels renamed ranks; the whole-level unlock rule is now `mastered`.
 - **2026-12-12:** Characters replaced with the Starlight Crew: 10 characters from supplied art, face portraits, profile view with backstory, unlock in boy/girl order by lifetime lessons (new `lessons` counter, since history keeps only the last 100).
 - **2026-12-12:** v1. Research for Years 5–9; 102 skills in 5 year sections (Year 5 to High School Ready); lessons, review, a climbing placement check (Year 5 upwards), fact warm-up, mixed challenge; XP, streaks, quests; Rewards with stickers, characters, songs and themes; parent area; backup and restore; offline PWA; GitHub Pages.
