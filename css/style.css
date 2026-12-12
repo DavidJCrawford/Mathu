@@ -325,6 +325,8 @@ table.mini th { background: var(--accent-soft); }
 
 /* ---------- Rewards ---------- */
 .btn.sm { min-height: 44px; padding: 0 16px; font-size: 16px; border-radius: 14px; box-shadow: 0 3px 0 var(--accent-dark); }
+.btn.sm.pink { box-shadow: 0 3px 0 color-mix(in srgb, var(--accent2) 70%, black); }
+.btn.sm.bad { box-shadow: 0 3px 0 color-mix(in srgb, var(--bad) 70%, black); }
 .btn.ghost.sm { box-shadow: 0 3px 0 var(--line); }
 .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 6px; background: white; border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); margin-bottom: 16px; }
 .tabs button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: 0; border-radius: 13px; background: none; font-weight: 800; font-size: 16px; color: var(--ink-soft); }
@@ -603,7 +605,7 @@ table.report .num { text-align: right; }
 }
 
 /* ---------- Star Cruiser ---------- */
-.cruise-strip { width: 100%; margin-top: 16px; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 0; border-radius: 16px; background: linear-gradient(135deg, #1a0b45, #3a0d5c); color: #fff; text-align: left; box-shadow: 0 3px 0 #120634; cursor: pointer; }
+.cruise-strip { width: 100%; margin: 0 0 16px; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 0; border-radius: 16px; background: linear-gradient(135deg, #1a0b45, #3a0d5c); color: #fff; text-align: left; box-shadow: 0 3px 0 #120634; cursor: pointer; }
 .cs-ic { font-size: 30px; }
 .cruise-strip .grow { display: flex; flex-direction: column; gap: 1px; }
 .cruise-strip b { color: #ffd34d; font-size: 16px; }
