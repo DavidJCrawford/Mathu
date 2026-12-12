@@ -90,4 +90,7 @@ export const arcadeSfx = {
   bonus: () => play(() => [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => tone(f, i * 0.05, 0.12, 'square', 0.06))),
   wave: () => play(() => [N.G4, N.C5, N.E5, N.G5, N.C6].forEach((f, i) => tone(f, i * 0.08, 0.16, 'square', 0.06))),
   over: () => play(() => [N.G5, N.E5, N.C5, N.G4].forEach((f, i) => tone(f, i * 0.2, 0.35, 'triangle', 0.14))),
+  flap: () => play(() => sweep(260, 620, 0, 0.1, 'square', 0.03)),
+  pass: () => play(() => tone(N.E6, 0, 0.06, 'square', 0.03)),
+  gem: () => play(() => [N.E5, N.B5, N.E6].forEach((f, i) => tone(f, i * 0.04, 0.1, 'square', 0.05))),
 };

@@ -27,6 +27,7 @@ function blank() {
     parent: { pin: null },
     lessons: 0,            // lessons finished, ever (unlocks characters)
     arcade: { best: 0, plays: 0 }, // Star Blaster, played after each Fact warm-up
+    cruiser: { best: 0, plays: 0, day: null }, // Star Cruiser, once a day after the daily goal is met
     history: [],           // recent lessons { at, skill, correct, total, seconds }
   };
 }

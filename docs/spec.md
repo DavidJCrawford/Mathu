@@ -174,6 +174,18 @@ A colourful retro space shooter in original pixel art (`js/arcade.js`), played f
 - **High score:** saved in the profile (`arcade: { best, plays }`) and shown on the start screen, the game-over screen and the warm-up results.
 - **One game per warm-up**, so the game stays a reward for practice.
 
+### 5.8 Star Cruiser (mini game after the daily goal)
+
+A cave-flying game in the same retro pixel style as Star Blaster (`js/cruiser.js`). The ship flies through a moon cave with stalactites hanging from the roof and stalagmites rising from the floor.
+
+- **When:** one flight a day, once the daily goal is met. It is offered on the results screen of the lesson that met the goal, and as a **Star Cruiser unlocked!** banner under the home cards until it has been played that day.
+- **Play:** tap, click, Space or ↑ thrusts the ship up; gravity pulls it down. Pairs of rock spikes scroll in from the right with a gap between them. The cave roof and floor are jagged and also count as hits. Crystals sometimes float in the gaps.
+- **Lives:** a fixed 3, with no extra lives. Each hit costs a life: a short pause (0.7 s) shows the lives left, then the ship reappears in the next gap and blinks for 1.6 s so it can fly clear. The third hit ends the game.
+- **Harder as it goes:** every rock passed makes the cave faster (118 → 255), the gaps narrower (172 → 104) and the rocks closer together (265 → 165), and the gaps can jump further up or down. Every 10 rocks is a new **zone** with a new colour (Crystal Cave, Pink Grotto, Ice Tunnel, Glow Mine, Gold Cavern, Lava Deep, then round again); from zone 3 most rocks also sway up and down, more in each zone.
+- **Scoring:** 10 per rock passed, 25 per crystal.
+- **Controls:** tap/click anywhere on the cave or the big ▲ FLY button, Space / ↑ / W on a keyboard, Esc or ⏸ to pause. Pauses when the tab is hidden.
+- **High score:** saved in the profile (`cruiser: { best, plays, day }`, where `day` is the last day flown) and shown on the start and game-over screens and the results card.
+
 ## 6. Gamification
 
 | Element | Rule |
@@ -183,7 +195,7 @@ A colourful retro space shooter in original pixel art (`js/arcade.js`), played f
 | **Daily goal** | 30 / 50 / 80 / 120 XP (default 50, about 10 minutes). Progress ring on the home screen |
 | **Streak** 🔥 | +1 for each day the goal is met. **Streak freeze** 🧊: start with 1, earn 1 every 7 days (max 3); covers one missed day |
 | **Music notes** 🎵 | Currency: +1 per correct answer, +5 per lesson, +20 for the daily goal, +15 per quest |
-| **Daily quests** | 3 a day from: finish N lessons, N right answers, a perfect lesson, a 5-answer combo, Fact warm-up, Review, earn N XP |
+| **Daily quests** | The same 3 every day, in this order: **Do a Fact warm-up**, **Finish 2 lessons** (skill lessons or mixed challenges), **Finish a Review lesson**. They can be done in any order; each is worth 15 notes |
 | **Combo** | Counter after 2 right in a row; chime at every 5 |
 | **Stickers** | 48 original music and stage stickers in 4 rarities (common, rare, epic, legendary). One is guaranteed for a star level-up or a perfect lesson, 40% chance otherwise if she got at least half right. Locked ones can be bought with notes (40 / 90 / 180 / 400) |
 | **Stage themes** | 10 colour themes (Classic Teal free; Sakura, Midnight Live, Citrus Pop, Snow Miku, Ocean Breeze, Lavender Dream, Mint Choc Chip, Sunset Stage, Cherry Pop bought with notes) |
@@ -199,7 +211,8 @@ Tone: always encouraging. Wrong answers get messages like "Close! Have a look at
 1. **Welcome:** Miku, name, daily goal, restore from backup, then the placement check offer.
 2. **Learn (home):**
    - greeting card: the chosen partner's portrait, a speech bubble, and an **Up next** button showing the next skill's icon and name with Continue (weak skills first, then the first unstarted one in level order)
-   - **Today** card: daily goal ring (XP of goal, turns green with "Goal met") beside today's 3 quests, each with progress bar and note reward
+   - **Today** card: daily goal ring (XP of goal, turns green with "Goal met") beside today's 3 quests, each with a progress bar and note reward; the warm-up and review quests have a **Go** button that starts them. On phones the ring sits above the quests
+   - **Star Cruiser unlocked!** banner once the daily goal is met, until she has flown that day
    - placement banner, if not done yet
    - **Your levels:** the five levels (Level 0 to High School Ready) as colour-coded bars showing skills started, how many need practice, stars and a progress bar. Tapping a bar opens or closes it; the level holding the next skill starts open, the rest closed
    - inside an open level, compact skill cards grouped by strand: icon, title and a status (gold ★ stars, "Needs practice", "Up next" with a pulse, or "New"), then a mixed challenge button for that level
@@ -209,7 +222,7 @@ Tone: always encouraging. Wrong answers get messages like "Close! Have a look at
    - answer card: answer box and keypad, or choice buttons
    - full-width footer: Hint and Check; after checking it turns green or pink with a ✓ or ✗ badge, the answer and explanation, and Continue
    - on wide landscape screens the two cards sit side by side; otherwise they stack
-4. **Results:** partner portrait, a headline and a line matched to the score; four stat tiles (correct, XP, notes, time); one card listing anything earned (daily goal and streak, rank-up, completed quests, new characters or songs, new sticker); the Star Blaster card after a Fact warm-up; Continue, plus Try again if under 80%. Fits on one phone screen.
+4. **Results:** partner portrait, a headline and a line matched to the score; four stat tiles (correct, XP, notes, time); one card listing anything earned (daily goal and streak, rank-up, completed quests, new characters or songs, new sticker); the Star Blaster card after a Fact warm-up; the Star Cruiser card when the lesson met the daily goal; Continue, plus Try again if under 80%. Fits on one phone screen.
 5. **Practise:** two feature cards side by side, **Fact warm-up** (10 facts, Star Blaster best score) and **Review** (skills due, or "All caught up"; quieter button when nothing is due); a **Mixed challenge** grid with one colour-coded tile per level showing skills, stars and a progress bar; a low-key **Placement check** row at the bottom (shows the starting level and offers Retake).
 6. **Rewards:** a segmented tab bar (Stickers, Characters, Songs, Themes). Each tab opens with a strip showing how many are collected, with a progress bar. **Stickers:** grid with a rarity-coloured edge; locked ones are dashed silhouettes showing their price. **Characters:** portrait cards with Choose, "Your partner" or the unlock target. **Songs:** two-column cards with a round ▶ button, Use / price / unlock progress, and "Victory song" on the chosen one. **Themes:** cards with a mini preview of the app in that theme's colours, and Use or a price.
 7. **Me:**
@@ -240,8 +253,8 @@ Tone: always encouraging. Wrong answers get messages like "Close! Have a look at
   skills: { [id]: { level, attempts, correct, recent: [0|1…20], last, due, reviews } },
   facts: { 'axb': { seen, wrong, ms } },
   collection: [stickerId | 'theme:id' | 'char:id' | 'song:id'], equipped: { theme, char, song },
-  quests: { date, list: [{ kind, text, target, progress, done, reward }] },
-  placementDone, startUnit, settings: { sound }, parent: { pin }, lessons (lifetime count), arcade: { best, plays }, history: [last 100 lessons]
+  quests: { date, v, list: [{ kind, text, target, progress, done, reward }] },
+  placementDone, startUnit, settings: { sound }, parent: { pin }, lessons (lifetime count), arcade: { best, plays }, cruiser: { best, plays, day }, history: [last 100 lessons]
 }
 ```
 
@@ -271,6 +284,7 @@ Time on task counts each question's time, capped at 90 s, so idle time is mostly
 
 ## 11. Changelog
 
+- **2026-12-12:** Added **Star Cruiser** (5.8), a cave-flying mini game unlocked once a day by the daily goal. Daily quests are now the same three in a set order (warm-up, 2 lessons, review), with Go buttons for the warm-up and review. Only skill lessons and mixed challenges count towards "Finish 2 lessons".
 - **2026-12-12:** Parent area tidied: PIN dots and Cancel, stat tiles including days practised, labelled 14-day chart, legend for the heat-map, collapsible skills report grouped by strand, settings rows with descriptions.
 - **2026-12-12:** Lesson and results screens tidied: question and answer cards, question count, full-width feedback footer with ✓/✗ badge; results stat tiles (now with time), one earned-items list and a compact Star Blaster card.
 - **2026-12-12:** Rewards, Me and Learn tidied to match: Rewards tab bar, collected strips and card grids (theme previews, song cards); Me header, stat tiles and grouped settings; Learn levels open and close, compact skill cards with clear status. Service worker revalidates every file so a release never mixes old and new files.

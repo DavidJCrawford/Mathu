@@ -9,6 +9,7 @@ import { parseAnswer, near, pick, fmt } from './util.js';
 import * as songs from './songs.js';
 import { CHARACTERS, characterImg } from './characters.js';
 import { playArcade } from './arcade.js';
+import { playCruiser } from './cruiser.js';
 
 const $app = document.getElementById('app');
 let tab = 'learn';
@@ -218,12 +219,13 @@ function renderLearn() {
         </div>
         <div class="quests">${q.list.map((it) => `<div class="quest ${it.done ? 'done' : ''}">
           <span class="quest-icon">${it.done ? '✅' : '🎯'}</span>
-          <span class="quest-main"><span class="quest-title">${h(it.text)}</span><span class="bar ${it.done ? '' : 'gold'}"><i style="width:${Math.min(100, (it.progress / it.target) * 100)}%"></i></span></span>
-          <span class="quest-reward">+${it.reward} 🎵</span>
+          <span class="quest-main"><span class="quest-title">${h(it.text)}</span><span class="quest-line"><span class="bar ${it.done ? '' : 'gold'}"><i style="width:${Math.min(100, (it.progress / it.target) * 100)}%"></i></span><span class="quest-reward">+${it.reward} 🎵</span></span></span>
+          <span class="quest-act">${QUEST_GO[it.kind] && !it.done ? `<button class="btn sm quest-go" data-act="${it.kind}" aria-label="${h(it.text)}">Go</button>` : ''}</span>
         </div>`).join('')}</div>
       </div>
     </div>
   </div>
+  ${met && p.cruiser.day !== store.today() ? `<button class="cruise-strip" data-act="cruise"><span class="cs-ic">🛸</span><span class="grow"><b>Star Cruiser unlocked!</b><small>You met your daily goal. Fly through the moon caves, one flight a day.</small></span><span class="cs-go">Play ▶</span></button>` : ''}
   ${!p.placementDone ? `<div class="card pplace learn-place"><span class="pf-icon place">🎼</span><div class="grow"><h3>Take the placement check</h3><div class="muted small">Find your starting level and skip what you already know.</div></div><button class="btn pink sm" data-act="placement">Start</button></div>` : ''}
   <div class="psection"><h2>Your levels</h2><span class="muted small">Tap a level to open or close it</span></div>
   ${units}`;
@@ -253,6 +255,25 @@ ACTIONS.review = () => {
   startLesson('review');
 };
 ACTIONS.warmup = () => { sfx.tap(); startLesson('warmup'); };
+const QUEST_GO = { warmup: true, review: true };
+
+// Star Cruiser: one flight a day, once the daily goal is met. onDone runs after the game closes.
+function launchCruiser(onDone) {
+  const p = store.get();
+  p.cruiser.day = store.today();
+  store.save();
+  songs.stop();
+  playCruiser({
+    best: p.cruiser.best,
+    onEnd: (score) => { p.cruiser.plays++; p.cruiser.best = Math.max(p.cruiser.best, score); store.save(); onDone?.(score); },
+  });
+}
+ACTIONS.cruise = () => {
+  const p = store.get();
+  if (store.dayRecord().xp < p.dailyGoal || p.cruiser.day === store.today()) return render();
+  sfx.tap();
+  launchCruiser(() => render());
+};
 
 // ---------- Practice ----------
 function renderPractice() {
@@ -762,8 +783,7 @@ function check() {
     L.combo++;
     L.maxCombo = Math.max(L.maxCombo, L.combo);
     L.praise = pick(PRAISE);
-    if (L.combo > 0 && L.combo % 5 === 0) { sfx.combo(); game.questEvent('combo'); } else sfx.correct();
-    if (first) game.questEvent('correct');
+    if (L.combo > 0 && L.combo % 5 === 0) sfx.combo(); else sfx.correct();
   } else {
     L.combo = 0;
     L.praise = pick(ENCOURAGE);
@@ -828,9 +848,8 @@ function finish() {
   } else if (L.mode === 'warmup') {
     res.quests.push(...game.questEvent('warmup'));
   }
-  res.quests.push(...game.questEvent('lessons'));
-  if (pct === 1) res.quests.push(...game.questEvent('perfect'));
-  res.quests.push(...game.questEvent('xp', xp));
+  // Warm-ups, reviews and placement have quests of their own, so only skill lessons and mixed challenges count here.
+  if (L.mode === 'skill' || L.mode === 'mixed') res.quests.push(...game.questEvent('lessons'));
 
   const g = game.addXP(xp);
   res.goal = g.goalJustMet; res.rankUp = g.rankUp;
@@ -882,15 +901,18 @@ function renderResults() {
     </div>
     ${earned.length ? `<div class="card res-list">${earned.join('')}</div>` : ''}
     ${L.mode === 'warmup' ? blasterCard(L) : ''}
+    ${r.goal ? cruiserCard(L) : ''}
     <div class="res-btns">
       ${L.mode === 'skill' && pct < 80 ? `<button class="btn ghost" id="again">Try again</button>` : ''}
-      <button class="btn ${L.mode === 'warmup' && r.played == null ? 'ghost' : ''}" id="done">Continue</button>
+      <button class="btn ${(L.mode === 'warmup' && r.played == null) || (r.goal && r.cruised == null) ? 'ghost' : ''}" id="done">Continue</button>
     </div>
   </main>`;
   if (r.sticker && r.played == null) setTimeout(() => sfx.unlock(), 500);
   document.getElementById('done').onclick = () => { songs.stop(); lesson = null; tab = 'learn'; render(); window.scrollTo(0, 0); };
   const again = document.getElementById('again');
   if (again) again.onclick = () => { songs.stop(); startLesson('skill', L.arg); };
+  const cruise = document.getElementById('cruise');
+  if (cruise) cruise.onclick = () => launchCruiser((score) => { r.cruised = score; renderLesson(); });
   const blast = document.getElementById('blast');
   if (blast) blast.onclick = () => {
     songs.stop();
@@ -900,6 +922,16 @@ function renderResults() {
       onEnd: (score) => { p.arcade.plays++; p.arcade.best = Math.max(p.arcade.best, score); store.save(); r.played = score; renderLesson(); },
     });
   };
+}
+
+// One flight of Star Cruiser when this lesson met the daily goal.
+function cruiserCard(L) {
+  const r = L.res, c = store.get().cruiser;
+  if (r.cruised != null) return `<div class="card blaster cruiser-card"><span class="blaster-ic">🛸</span><div class="grow"><h3>Star Cruiser</h3><div class="small">You scored <b>${r.cruised}</b> · High score <b>${c.best}</b>. Meet tomorrow’s goal to fly again.</div></div></div>`;
+  if (c.day === store.today()) return '';
+  return `<div class="card blaster cruiser-card"><span class="blaster-ic">🛸</span><div class="grow"><h3>Star Cruiser unlocked!</h3>
+    <div class="small">You met your daily goal. Fly through the moon caves!${c.best ? ` High score: <b>${c.best}</b>.` : ''}</div></div>
+    <button class="btn pink" id="cruise">Play ▶</button></div>`;
 }
 
 // One game of Star Blaster per warm-up, with a megabomb per fact right first time.

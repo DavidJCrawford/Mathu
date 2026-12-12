@@ -84,6 +84,13 @@ for (const u of UNITS) { const n = SKILLS.filter((s) => s.unit === u.id && s.pla
   for (const c of CHARACTERS) for (const f of [c.face, c.art]) if (!existsSync(new URL(`../${f}`, import.meta.url))) fail('characters', 0, `missing ${f}`);
 }
 
+// Offline: every module must be in the service worker's cache list.
+{
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+  for (const f of readdirSync(new URL('../js/', import.meta.url))) if (f.endsWith('.js') && !sw.includes(`'js/${f}'`)) fail('offline', 0, `js/${f} is not cached by sw.js`);
+}
+
 const per = Object.fromEntries(UNITS.map((u) => [u.title, SKILLS.filter((s) => s.unit === u.id).length]));
 console.log(`${SKILLS.length} skills`, per);
 console.log(`${total} questions generated, ${failures} failures`);

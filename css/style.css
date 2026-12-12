@@ -124,14 +124,18 @@ h3 { font-size: 19px; font-weight: 700; }
 .ring b { font-size: 24px; font-weight: 900; }
 .ring small { font-size: 11px; font-weight: 700; color: var(--ink-soft); }
 .quests { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
-.quest { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 12px; }
+.quest { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 12px; min-height: 38px; }
+.quest-line { display: flex; align-items: center; gap: 8px; }
+.quest-line .bar { flex: 1; }
+.quest-act { width: 50px; display: flex; justify-content: flex-end; }
+.quest-go { min-height: 34px; padding: 0 14px; font-size: 14px; border-radius: 12px; }
 .quest-icon { font-size: 20px; line-height: 1; text-align: center; }
 .quest-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .quest-title { font-size: 15px; font-weight: 700; line-height: 1.25; }
 .quest .bar { height: 8px; }
 .quest.done .quest-title { color: var(--ink-soft); }
 .quest.done .bar > i { background: var(--good); }
-.quest-reward { font-size: 13px; font-weight: 800; padding: 4px 9px; border-radius: 99px; background: #fff5dc; color: #9a6a00; white-space: nowrap; }
+.quest-reward { font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: #fff5dc; color: #9a6a00; white-space: nowrap; }
 .quest.done .quest-reward { background: var(--good-soft); color: var(--good); }
 @media (max-width: 480px) {
   .greet, .today { padding: 18px; gap: 14px; }
@@ -149,6 +153,13 @@ h3 { font-size: 19px; font-weight: 700; }
   .ring small { font-size: 10px; }
   .goal-cap { font-size: 11px; }
   .quest { grid-template-columns: 20px 1fr auto; gap: 8px; }
+  .quest-go { padding: 0 11px; }
+  .quest-act { width: 44px; }
+  .cruise-strip small { display: none; }
+  .today-body { flex-direction: column; align-items: stretch; gap: 16px; }
+  .today .goal { flex-direction: row; gap: 14px; }
+  .today .goal-cap { font-size: 14px; }
+  .quests { gap: 12px; }
   .quest-icon { font-size: 16px; }
   .quest-title { font-size: 14px; }
   .quest-reward { font-size: 12px; padding: 3px 7px; }
@@ -590,3 +601,16 @@ table.report .num { text-align: right; }
   .rl-body thead th:nth-child(n+4), .rl-body td:nth-child(n+4) { display: none; } .rl-strand th { padding: 5px 8px !important; }
   .rl-body td, .rl-body th { padding: 8px 5px; }
 }
+
+/* ---------- Star Cruiser ---------- */
+.cruise-strip { width: 100%; margin-top: 16px; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 0; border-radius: 16px; background: linear-gradient(135deg, #1a0b45, #3a0d5c); color: #fff; text-align: left; box-shadow: 0 3px 0 #120634; cursor: pointer; }
+.cs-ic { font-size: 30px; }
+.cruise-strip .grow { display: flex; flex-direction: column; gap: 1px; }
+.cruise-strip b { color: #ffd34d; font-size: 16px; }
+.cruise-strip small { color: #d9ccff; font-size: 13px; }
+.cs-go { background: #e12885; padding: 8px 14px; border-radius: 12px; font-weight: 800; white-space: nowrap; box-shadow: 0 3px 0 #9b1b5b; }
+.cruise-strip:active { transform: translateY(2px); }
+.cruiser-card { background: linear-gradient(135deg, #0b1a45, #0d3a5c); }
+.arc-pad.one { grid-template-columns: 1fr; }
+.arc-btn.fly { border-color: #5fd38d; background: #0b3a24; color: #8ff0b8; min-height: 64px; font-size: 26px; }
+.arc-lives i { font-style: normal; } .arc-lives i.lost { opacity: 0.2; filter: grayscale(1); }

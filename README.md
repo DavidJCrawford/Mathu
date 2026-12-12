@@ -6,7 +6,7 @@ A maths practice web app for NZ Years 5–9, built for an iPad or Chromebook, wi
 
 - **102 skills in 5 levels:** Level 0 to Level 3 (Years 5 to 8) and High School Ready (a Year 9 preview). The student sees levels, not school years. They follow the refreshed NZ Curriculum (Te Mātaiaho, Mathematics and statistics).
 - **Fresh questions every time:** questions are generated, not stored. Every question has a hint and a worked explanation.
-- **Duolingo-style motivation:** XP, a daily goal, streaks with freezes, daily quests, and Rewards: 48 stickers, 10 characters (the Starlight Crew), 12 original chiptune songs and 10 colour themes. Each Fact warm-up unlocks a game of **Star Blaster**, a retro space shooter where every right answer earns a screen-clearing megabomb.
+- **Duolingo-style motivation:** XP, a daily goal, streaks with freezes, daily quests, and Rewards: 48 stickers, 10 characters (the Starlight Crew), 12 original chiptune songs and 10 colour themes. Each Fact warm-up unlocks a game of **Star Blaster**, a retro space shooter where every right answer earns a screen-clearing megabomb. Meeting the daily goal unlocks one flight a day of **Star Cruiser**, a cave-flying game that gets faster and narrower the further you go.
 - **Learning features:**
   - a placement check that starts at Level 0 and moves up a level at a time
   - spaced review

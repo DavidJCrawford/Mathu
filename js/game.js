@@ -1,7 +1,7 @@
 // Gamification: XP, ranks, daily goal, streak, quests, collectibles.
 import * as store from './store.js';
 import { SKILLS, UNITS } from './skills.js';
-import { pick, shuffle } from './util.js';
+import { pick } from './util.js';
 
 export const RANK_XP = (r) => 60 + r * 40; // XP needed to go from rank r to r+1
 
@@ -132,31 +132,26 @@ export function addXP(amount) {
 }
 
 // ---------- Daily quests ----------
-const QUEST_TYPES = [
-  { kind: 'lessons', make: () => ({ text: 'Finish 2 lessons', target: 2 }) },
-  { kind: 'lessons', make: () => ({ text: 'Finish 3 lessons', target: 3 }) },
-  { kind: 'correct', make: () => ({ text: 'Get 20 answers right', target: 20 }) },
-  { kind: 'correct', make: () => ({ text: 'Get 30 answers right', target: 30 }) },
-  { kind: 'perfect', make: () => ({ text: 'Get a perfect lesson', target: 1 }) },
-  { kind: 'combo', make: () => ({ text: 'Hit a 5-answer combo', target: 1 }) },
-  { kind: 'warmup', make: () => ({ text: 'Do a Fact Warm-up', target: 1 }) },
-  { kind: 'review', make: () => ({ text: 'Finish a Review lesson', target: 1 }) },
-  { kind: 'xp', make: () => ({ text: 'Earn 80 XP', target: 80 }) },
+// The same three every day, in this order. They can be done in any order.
+const DAILY = [
+  { kind: 'warmup', text: 'Do a Fact warm-up', target: 1 },
+  { kind: 'lessons', text: 'Finish 2 lessons', target: 2 },
+  { kind: 'review', text: 'Finish a Review lesson', target: 1 },
 ];
+const QUESTS_V = 2;
 
 export function quests() {
   const p = store.get();
   const t = store.today();
-  if (p.quests.date !== t) {
-    const kinds = new Set();
-    const list = [];
-    for (const q of shuffle(QUEST_TYPES)) {
-      if (kinds.has(q.kind)) continue;
-      kinds.add(q.kind);
-      list.push({ kind: q.kind, ...q.make(), progress: 0, done: false, reward: 15 });
-      if (list.length === 3) break;
-    }
-    p.quests = { date: t, list, chestClaimed: false };
+  if (p.quests.date !== t || p.quests.v !== QUESTS_V) {
+    // Keep today's progress when an older random list is swapped for the fixed one.
+    const old = p.quests.date === t ? p.quests.list : [];
+    const list = DAILY.map((q) => {
+      const was = old.find((o) => o.kind === q.kind);
+      const progress = Math.min(q.target, was?.progress || 0);
+      return { ...q, progress, done: !!was?.done && progress >= q.target, reward: 15 };
+    });
+    p.quests = { date: t, v: QUESTS_V, list, chestClaimed: false };
     store.save();
   }
   return p.quests;
