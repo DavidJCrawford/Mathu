@@ -198,8 +198,8 @@ Tone: always encouraging. Wrong answers get messages like "Close! Have a look at
 
 1. **Welcome:** Miku, name, daily goal, restore from backup, then the placement check offer.
 2. **Learn (home):**
-   - greeting from Miku and a **Continue** button that picks the next skill: weak skills first, then the first unstarted one in level order
-   - daily goal ring and today's quests
+   - greeting card: the chosen partner's portrait, a speech bubble, and an **Up next** button showing the next skill's icon and name with Continue (weak skills first, then the first unstarted one in level order)
+   - **Today** card: daily goal ring (XP of goal, turns green with "Goal met") beside today's 3 quests, each with progress bar and note reward
    - placement banner, if not done yet
    - the five levels (Level 0 to High School Ready), each with strand groups of skill cards: stars, "needs practice" badge, and a pulse on the next skill
    - a mixed challenge per level
@@ -269,6 +269,7 @@ Time on task counts each question's time, capped at 90 s, so idle time is mostly
 
 ## 11. Changelog
 
+- **2026-12-12:** Home hero tidied: aligned greeting and Today cards, Up next button that never wraps its label, clearer daily goal ring and quest rows, compact phone layout.
 - **2026-12-12:** Fact warm-up is 10 facts (was 15) and its description no longer claims two minutes. New Star Blaster mini game after each warm-up, with megabombs earned by right answers and a saved high score.
 - **2026-12-12:** Sections renamed Level 0–3 and High School Ready (school years shown only to parents); XP levels renamed ranks; the whole-level unlock rule is now `mastered`.
 - **2026-12-12:** Characters replaced with the Starlight Crew: 10 characters from supplied art, face portraits, profile view with backstory, unlock in boy/girl order by lifetime lessons (new `lessons` counter, since history keeps only the last 100).

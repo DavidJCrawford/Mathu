@@ -171,7 +171,9 @@ function renderLearn() {
   const d = store.dayRecord();
   const pct = Math.min(100, Math.round((d.xp / p.dailyGoal) * 100));
   const next = learn.nextSkill();
-  const msg = d.xp >= p.dailyGoal ? `Daily goal done! You’re on a ${p.streak.count}-day streak 🔥` : pick(CHEER);
+  const met = d.xp >= p.dailyGoal;
+  const msg = met ? `Daily goal done! You’re on a ${p.streak.count}\u2011day streak 🔥` : pick(CHEER);
+  const ns = skillById(next);
 
   const units = UNITS.map((u, ui) => {
     const prog = learn.unitProgress(u.id);
@@ -185,15 +187,29 @@ function renderLearn() {
   }).join('');
 
   return `<div class="hero">
-    <div class="card greet">${companion('miku')}
-      <div class="stack" style="flex:1"><h2>Hi ${h(p.name)}!</h2><div class="bubble">${h(msg)}</div>
-      <div><button class="btn" data-act="skill" data-arg="${next}">▶ Continue: ${h(skillById(next).title)}</button></div></div>
+    <div class="card greet">
+      <div class="greet-top">${companion('greet-face')}
+        <div class="greet-text"><h2>Hi ${h(p.name)}!</h2><div class="bubble">${h(msg)}</div></div>
+      </div>
+      <button class="upnext" data-act="skill" data-arg="${next}">
+        <span class="upnext-icon">${ns.icon}</span>
+        <span class="upnext-text"><span class="eyebrow">Up next</span><b>${h(ns.title)}</b></span>
+        <span class="upnext-go"><span class="go-word">Continue </span>▶</span>
+      </button>
     </div>
-    <div class="card">
-      <div class="row"><div class="ring" style="--p:${pct}"><span>${d.xp}/${p.dailyGoal}<br>XP</span></div>
-      <div class="grow"><h3>Today’s quests</h3>
-      ${q.list.map((it) => `<div class="quest"><span style="font-size:22px">${it.done ? '✅' : '🎯'}</span><div class="grow"><div class="small" style="font-weight:700">${h(it.text)}</div><div class="bar gold" style="margin-top:6px"><i style="width:${(it.progress / it.target) * 100}%"></i></div></div><span class="small muted">+${it.reward}🎵</span></div>`).join('')}
-      </div></div>
+    <div class="card today">
+      <h2>Today</h2>
+      <div class="today-body">
+        <div class="goal ${met ? 'met' : ''}">
+          <div class="ring" style="--p:${pct}"><span><b>${d.xp}</b><small>of ${p.dailyGoal} XP</small></span></div>
+          <div class="goal-cap">${met ? '✓ Goal met' : 'Daily goal'}</div>
+        </div>
+        <div class="quests">${q.list.map((it) => `<div class="quest ${it.done ? 'done' : ''}">
+          <span class="quest-icon">${it.done ? '✅' : '🎯'}</span>
+          <span class="quest-main"><span class="quest-title">${h(it.text)}</span><span class="bar ${it.done ? '' : 'gold'}"><i style="width:${Math.min(100, (it.progress / it.target) * 100)}%"></i></span></span>
+          <span class="quest-reward">+${it.reward} 🎵</span>
+        </div>`).join('')}</div>
+      </div>
     </div>
   </div>
   ${!p.placementDone ? `<div class="card row" style="margin-bottom:20px"><span style="font-size:36px">🎼</span><div class="grow"><h3>Take the placement check</h3><div class="muted small">Find your starting point and skip what you already know.</div></div><button class="btn pink" data-act="placement">Start</button></div>` : ''}
