@@ -10,6 +10,7 @@ import * as songs from './songs.js';
 import { CHARACTERS, characterImg } from './characters.js';
 import { playArcade } from './arcade.js';
 import { playCruiser } from './cruiser.js';
+import * as device from './device.js';
 
 const $app = document.getElementById('app');
 let tab = 'learn';
@@ -114,6 +115,7 @@ function renderWelcome() {
       ${characterImg(CHARACTERS[0], 'result-miku')}
       <h1>Kia ora! Welcome to Math<span style="color:var(--accent)">u</span></h1>
       <p class="muted" style="font-size:20px">Practise maths one level at a time, all the way to high school.<br>Earn music notes, keep a streak and collect stickers.</p>
+      ${device.isStandalone() && device.isIOS() ? '<div class="card safety moving"><span class="pf-icon">📲</span><div class="grow"><h3>Moving from Safari?</h3><div class="muted small">Bring your progress with you: choose the Mathu backup you saved.</div></div><button class="btn sm pink" id="restore2">Restore</button></div>' : ''}
       <div class="card stack" style="text-align:left">
         <h3>What should I call you?</h3>
         <input id="nm" class="field" maxlength="20" placeholder="Your name" autocomplete="off">
@@ -138,16 +140,19 @@ function renderWelcome() {
     const p = store.create(name);
     p.dailyGoal = onboardGoal;
     store.save();
+    device.protectStorage();
     sfx.complete();
     askPlacement(true);
   };
   document.getElementById('restore').onclick = () => document.getElementById('file').click();
+  const r2 = document.getElementById('restore2');
+  if (r2) r2.onclick = () => document.getElementById('file').click();
   document.getElementById('file').onchange = (e) => restoreFrom(e.target.files[0]);
 }
 
 function restoreFrom(file) {
   if (!file) return;
-  store.importBackup(file).then(() => { toast('Backup restored!'); sfx.unlock(); tab = 'learn'; render(); })
+  store.importBackup(file).then(() => { device.protectStorage(); toast('Backup restored!'); sfx.unlock(); tab = 'learn'; render(); })
     .catch((err) => toast(err.message || 'Could not read that file'));
 }
 
@@ -226,6 +231,7 @@ function renderLearn() {
     </div>
   </div>
   ${met && p.cruiser.day !== store.today() ? `<button class="cruise-strip" data-act="cruise"><span class="cs-ic">🛸</span><span class="grow"><b>Star Cruiser unlocked!</b><small>You met your daily goal. Fly through the moon caves, one flight a day.</small></span><span class="cs-go">Play ▶</span></button>` : ''}
+  ${safetyBanner(p)}
   ${!p.placementDone ? `<div class="card pplace learn-place"><span class="pf-icon place">🎼</span><div class="grow"><h3>Take the placement check</h3><div class="muted small">Find your starting level and skip what you already know.</div></div><button class="btn pink sm" data-act="placement">Start</button></div>` : ''}
   <div class="psection"><h2>Your levels</h2><span class="muted small">Tap a level to open or close it</span></div>
   ${units}`;
@@ -501,10 +507,15 @@ function renderProfile() {
       <div class="seg">${[30, 50, 80, 120].map((v) => `<button class="${p.dailyGoal === v ? 'on' : ''}" data-act="goal" data-arg="${v}">${v}</button>`).join('')}</div></div>
   </div>
 
-  <div class="psection"><h2>Backup</h2></div>
+  <div class="psection"><h2>Keeping progress safe</h2></div>
   <div class="card settings">
-    <div class="list-row"><div class="grow"><h3>Backup file</h3><div class="muted small">Progress saves on this device automatically. Save a backup now and then in case the browser’s data is cleared.</div></div>
+    <div class="list-row"><div class="grow"><h3>Backup file ${backupChip()}</h3><div class="muted small">${backupWhen()} Progress saves on this device by itself. A backup file is a copy you can keep, and use to move to another device.</div></div>
       <div class="me-btns"><button class="btn sm" data-act="backup">💾 Save</button><button class="btn ghost sm" data-act="restore">📂 Restore</button></div></div>
+    <div class="list-row"><div class="grow"><h3>On this device ${device.isProtected() ? '<span class="chip good">Protected</span>' : device.isProtected() === false ? '<span class="chip mid">Not protected</span>' : ''}</h3><div class="muted small">${device.isProtected()
+      ? 'The browser has agreed not to clear Mathu’s data to free up space.'
+      : device.isStandalone() ? 'The browser may clear Mathu’s data if the device runs very low on space. Keep backups.' : 'The browser may clear Mathu’s data if the device runs low on space or Mathu isn’t used for a while. Installing the app helps.'}</div></div></div>
+    ${device.installMode() ? `<div class="list-row"><div class="grow"><h3>${device.installMode() === 'ios' ? 'Add to Home Screen' : 'Install the app'}</h3><div class="muted small">Opens Mathu like an app, and helps the browser keep your progress.</div></div><button class="btn ghost sm" data-act="${device.installMode() === 'ios' ? 'installGuide' : 'install'}">${device.installMode() === 'ios' ? 'Show me' : 'Install'}</button></div>`
+      : device.isStandalone() ? '<div class="list-row"><div class="grow"><h3>App <span class="chip good">Installed</span></h3><div class="muted small">You’re using Mathu as an app. Always open it from its icon.</div></div></div>' : ''}
     <input type="file" id="file" accept="application/json,.json" class="hidden">
   </div>
 
@@ -513,7 +524,66 @@ function renderProfile() {
 }
 ACTIONS.sound = () => { const p = store.get(); p.settings.sound = !p.settings.sound; setEnabled(p.settings.sound); store.save(); sfx.tap(); render(); };
 ACTIONS.goal = (v) => { store.get().dailyGoal = +v; store.save(); render(); };
-ACTIONS.backup = () => store.exportBackup().then(() => toast('Backup ready'));
+ACTIONS.backup = () => store.exportBackup().then((ok) => { if (ok) { toast('Backup saved 💾'); render(); } });
+
+// ---------- Keeping progress safe ----------
+const addDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return store.today(d); };
+function backupWhen() {
+  const d = store.daysSinceBackup();
+  return d == null ? 'No backup saved yet.' : d === 0 ? 'Last saved today.' : d === 1 ? 'Last saved yesterday.' : `Last saved ${d} days ago.`;
+}
+function backupChip() {
+  const d = store.daysSinceBackup();
+  return d != null && d < 7 ? '<span class="chip good">Up to date</span>' : '<span class="chip mid">Due</span>';
+}
+
+// One reminder at a time on the home screen: put the app on the Home Screen first, then keep a weekly backup.
+function safetyBanner(p) {
+  const t = store.today();
+  const snoozed = (k) => (p.snooze?.[k] || '') > t;
+  const card = (icon, title, text, act, label, key) => `<div class="card safety"><span class="pf-icon">${icon}</span>
+    <div class="grow"><h3>${title}</h3><div class="muted small">${text}</div></div>
+    <button class="btn sm" data-act="${act}">${label}</button>
+    <button class="safety-x" data-act="snooze" data-arg="${key}" aria-label="Not now">✕</button></div>`;
+  const mode = device.installMode();
+  if (mode && !snoozed('install')) {
+    return mode === 'ios'
+      ? card('📲', 'Add Mathu to your Home Screen', `It keeps your progress safe on this ${device.isIPhone() ? 'iPhone' : 'iPad'}. It takes about a minute.`, 'installGuide', 'Show me', 'install')
+      : card('📲', 'Install Mathu as an app', 'It opens in its own window and helps keep your progress safe.', 'install', 'Install', 'install');
+  }
+  const d = store.daysSinceBackup();
+  if (p.lessons >= 3 && (d == null || d >= 7) && !snoozed('backup')) {
+    return card('💾', 'Time to save a backup', d == null ? 'You haven’t saved one yet. It’s a copy of your progress, just in case.' : `Your last one was ${d} days ago.`, 'backup', 'Save', 'backup');
+  }
+  return '';
+}
+ACTIONS.snooze = (key) => { const p = store.get(); (p.snooze ||= {})[key] = addDays(key === 'install' ? 7 : 3); store.save(); sfx.tap(); render(); };
+ACTIONS.install = () => device.install().then((ok) => { if (ok) { toast('Mathu installed! 🎉'); device.protectStorage().then(() => render()); } else render(); });
+
+const SHARE_ICON = '<svg class="share-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+ACTIONS.installGuide = () => {
+  const p = store.get();
+  const has = p && (p.xp > 0 || p.lessons > 0);
+  const where = device.isIPhone() ? 'at the bottom of Safari' : 'at the top right of Safari, next to the address bar';
+  const step = (n, title, body, extra = '') => `<li class="gstep"><span class="gnum">${n}</span><div class="grow"><h3>${title}</h3><p class="muted">${body}</p>${extra}</div></li>`;
+  let n = 0;
+  modal(`<div class="guide">
+    <span class="pf-icon">📲</span>
+    <h2>Add Mathu to your Home Screen</h2>
+    <p class="muted">Mathu then opens like an app, and ${device.isIPhone() ? 'the iPhone' : 'the iPad'} keeps your progress safe.</p>
+    <ol class="gsteps">
+      ${has ? step(++n, 'Save your progress', 'The Home Screen app starts fresh, so save a backup first and bring it with you.', '<button class="btn sm" data-g="save">💾 Save backup</button>') : ''}
+      ${step(++n, `Tap Share ${SHARE_ICON}`, `It’s ${where}. In Chrome it’s in the address bar.`)}
+      ${step(++n, 'Tap “Add to Home Screen”', 'Scroll down the list if you can’t see it, then tap <b>Add</b>.')}
+      ${step(++n, 'Open Mathu from your Home Screen', has ? 'Tap <b>I have a backup file</b> and choose the backup you just saved. From then on, always use the icon.' : 'From now on, always open Mathu from its icon.')}
+    </ol>
+    <button class="btn wide" data-g="close">Got it</button>
+  </div>`, (el, close) => {
+    el.querySelector('[data-g=close]').onclick = () => { close(); render(); };
+    const save = el.querySelector('[data-g=save]');
+    if (save) save.onclick = () => store.exportBackup().then((ok) => { if (ok) { save.textContent = '✓ Saved'; save.classList.add('good'); save.disabled = true; } });
+  });
+};
 ACTIONS.restore = () => {
   const f = document.getElementById('file');
   f.onchange = (e) => {
@@ -986,5 +1056,9 @@ function credit() {
 const p = store.load();
 if (p) { setEnabled(p.settings.sound); game.checkStreak(); }
 render();
+// Ask the browser to keep Mathu's data, and redraw when the answer (or Chrome's install offer) arrives.
+const refresh = () => { if (store.get() && !lesson && !document.querySelector('.arcade, .modal-back')) render(); };
+if (p) device.protectStorage().then(refresh);
+device.onInstallChange(refresh);
 document.addEventListener('pointerdown', unlock, { once: true });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

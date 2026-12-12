@@ -31,8 +31,8 @@ Not goals:
 | Stack | Plain HTML/CSS/ES modules, no build step | Nothing to maintain; edit and push |
 | Target device | iPad (portrait and landscape) and Chromebook or laptop, 768–1366 px wide | Her devices. Tested on a MacBook too. Progress is per device and browser; move it with a backup file |
 | Input | **On-screen keypad** (0–9 . − / ⌫ C), plus a hardware keyboard if attached | The iOS keyboard covers half the screen and offers letters. Keys are never dimmed, so the keypad never hints at the answer's sign or form |
-| Storage | `localStorage` key `mathu.profile.v1`, auto-saved after every answer | Works offline. No account |
-| Backup | **Save backup** exports a JSON file through the iOS share sheet ("Save to Files"). **Restore** imports it | Safari can clear website data. Home-screen apps keep separate storage from Safari |
+| Storage | `localStorage` key `mathu.profile.v1`, auto-saved after every answer. The app asks for **persistent storage** (`navigator.storage.persist()`) so the browser won't clear it to free up space | Works offline. No account. Chrome grants persistence quietly (installed apps and well-used sites); Safari grants it to Home Screen apps |
+| Backup | **Save backup** exports a JSON file through the share sheet ("Save to Files") or as a download, and records the date. **Restore** imports it | Safari clears a site's data after 7 days of Safari use without a visit, unless it is on the Home Screen. Home Screen apps keep separate storage from Safari, so progress moves across with a backup file |
 | Offline | Service worker (network first, cache fallback) and a web app manifest | Works without Wi-Fi once loaded; installable via "Add to Home Screen" |
 | Sound | Web Audio synth chimes and chiptune songs, all made in code. Mute in settings | No audio files or licensing |
 | Art | Hatsune Miku image credited to Crypton Future Media under the Piapro Character License (non-commercial fan use), plus 9 original characters from images supplied by the family. Each has a 256 px face portrait and 640 px full art (WebP, about 490 KB for all 20) in `assets/chars/` | She likes Miku. Credit line on the welcome and profile screens |
@@ -214,6 +214,9 @@ Tone: always encouraging. Wrong answers get messages like "Close! Have a look at
    - **Today** card: daily goal ring (XP of goal, turns green with "Goal met") beside today's 3 quests, each with a progress bar and note reward; each quest has a **Go** button until it is done: warm-up and review start straight away; "Finish 2 lessons" opens the level holding the Up next skill, scrolls to its card and pulses it. On phones the ring sits above the quests
    - **Star Cruiser unlocked!** banner once the daily goal is met, until she has flown that day
    - placement banner, if not done yet
+   - one **safety banner** at most, with ✕ for "not now": on iPad/iPhone in a browser tab, **Add Mathu to your Home Screen** (Show me opens the guide; ✕ hides it for 7 days); in Chrome when it offers to install, **Install Mathu as an app**; otherwise, after 3 lessons, **Time to save a backup** when there has been none for 7 days (✕ hides it for 3 days)
+   - **Home Screen guide** (modal): 1 save a backup (only if there is progress), 2 tap Share, 3 tap Add to Home Screen, 4 open Mathu from the Home Screen and restore the backup
+   - in a Home Screen app with no profile yet, the welcome screen opens with **Moving from Safari?** and a Restore button
    - **Your levels:** the five levels (Level 0 to High School Ready) as colour-coded bars showing skills started, how many need practice, stars and a progress bar. Tapping a bar opens or closes it; the level holding the next skill starts open, the rest closed
    - inside an open level, compact skill cards grouped by strand: icon, title and a status (gold ★ stars, "Needs practice", "Up next" with a pulse, or "New"), then a mixed challenge button for that level
 3. **Lesson:**
@@ -229,7 +232,10 @@ Tone: always encouraging. Wrong answers get messages like "Close! Have a look at
    - header card: partner portrait, name, rank chip, XP total and progress to the next rank
    - four stat tiles: day streak (and best), streak freezes, right answers (and lessons), accuracy (and answers)
    - **Settings:** sound switch and daily goal (30 / 50 / 80 / 120)
-   - **Backup:** Save and Restore buttons
+   - **Keeping progress safe:**
+     - **Backup file:** when the last backup was saved, an "Up to date" or "Due" chip (due after 7 days), Save and Restore
+     - **On this device:** "Protected" when the browser has granted persistent storage, otherwise "Not protected" with a line on why
+     - **Add to Home Screen** (iPad/iPhone, Show me) or **Install the app** (Chrome/Chromebook, opens Chrome's Install dialog) while not running as an app; "Installed" once it is
    - Parent area row
    - Miku credit
 8. **Parent area** (4-digit PIN set on first use):
@@ -254,7 +260,7 @@ Tone: always encouraging. Wrong answers get messages like "Close! Have a look at
   facts: { 'axb': { seen, wrong, ms } },
   collection: [stickerId | 'theme:id' | 'char:id' | 'song:id'], equipped: { theme, char, song },
   quests: { date, v, list: [{ kind, text, target, progress, done, reward }] },
-  placementDone, startUnit, settings: { sound }, parent: { pin }, lessons (lifetime count), arcade: { best, plays }, cruiser: { best, plays, day }, history: [last 100 lessons]
+  placementDone, startUnit, settings: { sound }, parent: { pin }, lessons (lifetime count), arcade: { best, plays }, cruiser: { best, plays, day }, history: [last 100 lessons], lastBackup: 'YYYY-MM-DD', snooze: { install, backup }
 }
 ```
 
@@ -284,6 +290,7 @@ Time on task counts each question's time, capped at 90 s, so idle time is mostly
 
 ## 11. Changelog
 
+- **2026-12-12:** Keeping progress safe: asks the browser for persistent storage; tracks the last backup and reminds after 7 days; Home Screen guide for iPad/iPhone and an Install button for Chrome; Me screen shows backup, protection and install status; welcome screen in a Home Screen app offers to restore.
 - **2026-12-12:** "Finish 2 lessons" quest gets a Go button that scrolls to the Up next skill.
 - **2026-12-12:** Added **Star Cruiser** (5.8), a cave-flying mini game unlocked once a day by the daily goal. Daily quests are now the same three in a set order (warm-up, 2 lessons, review), with Go buttons for the warm-up and review. Only skill lessons and mixed challenges count towards "Finish 2 lessons".
 - **2026-12-12:** Parent area tidied: PIN dots and Cancel, stat tiles including days practised, labelled 14-day chart, legend for the heat-map, collapsible skills report grouped by strand, settings rows with descriptions.

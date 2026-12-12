@@ -29,6 +29,8 @@ function blank() {
     arcade: { best: 0, plays: 0 }, // Star Blaster, played after each Fact warm-up
     cruiser: { best: 0, plays: 0, day: null }, // Star Cruiser, once a day after the daily goal is met
     history: [],           // recent lessons { at, skill, correct, total, seconds }
+    lastBackup: null,      // 'YYYY-MM-DD' of the last backup file saved
+    snooze: {},            // banner -> 'YYYY-MM-DD' it is hidden until (install, backup)
   };
 }
 
@@ -65,16 +67,28 @@ export function dayRecord(date = today()) {
   return state.days[date];
 }
 
+// Resolves true once the file has been handed over (shared or downloaded), false if she cancelled.
 export function exportBackup() {
+  const before = state.lastBackup;
+  state.lastBackup = today();
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
   const name = `mathu-backup-${(state.name || 'me').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${today()}.json`;
   const file = new File([blob], name, { type: 'application/json' });
+  const done = (ok) => { if (!ok) state.lastBackup = before; save(); return ok; };
   // iPad and Chromebook: the share sheet offers "Save to Files". Fall back to a download link.
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    return navigator.share({ files: [file], title: 'Mathu backup' }).catch(() => download(blob, name));
+    return navigator.share({ files: [file], title: 'Mathu backup' })
+      .then(() => done(true))
+      .catch((err) => { if (err?.name === 'AbortError') return done(false); download(blob, name); return done(true); });
   }
   download(blob, name);
-  return Promise.resolve();
+  return Promise.resolve(done(true));
+}
+
+// Whole days since the last backup, or null if there has never been one.
+export function daysSinceBackup() {
+  if (!state.lastBackup) return null;
+  return Math.round((new Date(today() + 'T12:00') - new Date(state.lastBackup + 'T12:00')) / 86400000);
 }
 
 function download(blob, name) {
